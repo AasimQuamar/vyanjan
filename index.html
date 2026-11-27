@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vyanjan – Indrapuri's Finest</title>
+  <meta name="description" content="Vyanjan Sweets & Restaurant – Indrapuri Sector C. The tastiest spot for students, couples & food lovers. Book a table, explore our AR menu & more." />
+
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <!-- Lottie -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+  <!-- QRCode.js – two reliable CDN sources as fallback -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ═══════════════════════════════════════════════════
+       ROOT VARIABLES & RESET
+    ═══════════════════════════════════════════════════ */
+    :root {
+      --saffron:   #FF6B00;
+      --gold:      #FFB300;
+      --crimson:   #C0392B;
+      --cream:     #FFF8F0;
+      --dark:      #1A0A00;
+      --darker:    #0D0500;
+      --text:      #2D1600;
+      --muted:     #8B6F5E;
+      --white:     #FFFFFF;
+      --glow:      rgba(255,107,0,0.4);
+      --glow2:     rgba(255,179,0,0.3);
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; overflow-x:hidden; }
+    body {
+      font-family:'Inter', sans-serif;
+      background:var(--darker);
+      color:var(--cream);
+      overflow-x:hidden;
+      cursor:none;
+    }
+    /* Mobile: restore normal cursor so touch targets work */
+    @media (hover:none) {
+      body, button, a, input, select, textarea { cursor:auto !important; }
+      .cursor, .cursor-trail { display:none !important; }
+    }
+
+    /* ═══════════════════════════════════════════════════
+       CUSTOM CURSOR
+    ═══════════════════════════════════════════════════ */
+    .cursor {
+      position:fixed; width:12px; height:12px;
+      background:var(--saffron); border-radius:50%;
+      pointer-events:none; z-index:99999;
+      transform:translate(-50%,-50%);
+      transition:transform 0.1s, background 0.2s;
+      mix-blend-mode:difference;
+    }
+    .cursor-trail {
+      position:fixed; width:40px; height:40px;
+      border:2px solid var(--gold); border-radius:50%;
+      pointer-events:none; z-index:99998;
+      transform:translate(-50%,-50%);
+      transition:all 0.15s ease-out;
+      opacity:0.6;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       SCROLL PROGRESS
+    ═══════════════════════════════════════════════════ */
+    .scroll-progress {
+      position:fixed; top:0; left:0; height:3px;
+      background:linear-gradient(90deg,var(--saffron),var(--gold));
+      z-index:9999; transition:width 0.1s;
+      box-shadow:0 0 10px var(--saffron);
+    }
+
+    /* ═══════════════════════════════════════════════════
+       NAVBAR
+    ═══════════════════════════════════════════════════ */
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:1000;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:1rem 3rem;
+      background:rgba(13,5,0,0.6);
+      backdrop-filter:blur(20px);
+      border-bottom:1px solid rgba(255,107,0,0.15);
+      transition:all 0.3s;
+    }
+    nav.scrolled {
+      padding:0.6rem 3rem;
+      background:rgba(13,5,0,0.95);
+      border-bottom-color:rgba(255,107,0,0.4);
+    }
+    .nav-logo {
+      display:flex; align-items:center; gap:0.75rem;
+      text-decoration:none;
+    }
+    .nav-logo-icon {
+      width:48px; height:48px; border-radius:50%;
+      background:linear-gradient(135deg,var(--saffron),var(--gold));
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Playfair Display',serif; font-weight:900;
+      font-size:1.4rem; color:var(--white);
+      box-shadow:0 0 20px var(--glow);
+      position:relative; overflow:hidden;
+    }
+    .nav-logo-icon::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(135deg,rgba(255,255,255,0.3),transparent);
+      border-radius:50%;
+    }
+    .nav-logo-text { 
+      font-family:'Playfair Display',serif; 
+      font-size:1.4rem; font-weight:700; 
+      color:var(--cream);
+      letter-spacing:0.5px;
+    }
+    .nav-logo-text span { color:var(--saffron); }
+    .nav-links { display:flex; align-items:center; gap:2rem; list-style:none; }
+    .nav-links a {
+      color:var(--cream); text-decoration:none; font-size:0.9rem;
+      font-weight:500; letter-spacing:0.5px;
+      position:relative; padding:0.25rem 0;
+      transition:color 0.3s;
+    }
+    .nav-links a::after {
+      content:''; position:absolute; bottom:0; left:0;
+      width:0; height:1px; background:var(--saffron);
+      transition:width 0.3s;
+    }
+    .nav-links a:hover { color:var(--gold); }
+    .nav-links a:hover::after { width:100%; }
+    .nav-cta {
+      background:linear-gradient(135deg,var(--saffron),var(--crimson));
+      color:var(--white)!important; padding:0.6rem 1.4rem!important;
+      border-radius:50px; font-weight:600!important;
+      box-shadow:0 4px 20px rgba(255,107,0,0.4);
+      transition:transform 0.2s, box-shadow 0.2s!important;
+    }
+    .nav-cta:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(255,107,0,0.6)!important; }
+    .nav-cta::after { display:none!important; }
+    .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; }
+    .hamburger span { display:block; width:24px; height:2px; background:var(--cream); transition:all 0.3s; }
+
+    /* ═══════════════════════════════════════════════════
+       HERO SECTION
+    ═══════════════════════════════════════════════════ */
+    #hero {
+      position:relative; height:100vh; min-height:700px;
+      display:flex; align-items:center; justify-content:center;
+      overflow:hidden;
+    }
+    #three-canvas {
+      position:absolute; inset:0; z-index:0;
+    }
+    .hero-overlay {
+      position:absolute; inset:0; z-index:1;
+      background:radial-gradient(ellipse at center, transparent 30%, rgba(13,5,0,0.8) 100%);
+    }
+    .hero-content {
+      position:relative; z-index:2; text-align:center;
+      max-width:900px; padding:0 2rem;
+    }
+    .hero-eyebrow {
+      display:inline-block;
+      font-size:0.75rem; letter-spacing:4px; text-transform:uppercase;
+      color:var(--gold); font-weight:600;
+      border:1px solid rgba(255,179,0,0.3);
+      padding:0.4rem 1.2rem; border-radius:50px;
+      margin-bottom:1.5rem;
+      animation:fadeInDown 0.8s ease both;
+    }
+    .hero-title {
+      font-family:'Playfair Display',serif;
+      font-size:clamp(3rem,8vw,7rem);
+      font-weight:900; line-height:1.05;
+      margin-bottom:1.5rem;
+      animation:fadeInUp 0.9s ease 0.2s both;
+    }
+    .hero-title .line1 { 
+      display:block; 
+      background:linear-gradient(135deg,var(--cream) 0%,var(--gold) 50%,var(--saffron) 100%);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+    .hero-title .line2 { 
+      display:block; color:var(--saffron);
+      text-shadow:0 0 60px rgba(255,107,0,0.5);
+    }
+    .hero-subtitle {
+      font-size:1.1rem; color:rgba(255,248,240,0.75); line-height:1.7;
+      max-width:600px; margin:0 auto 2.5rem;
+      animation:fadeInUp 0.9s ease 0.4s both;
+    }
+    .hero-badges {
+      display:flex; align-items:center; justify-content:center; 
+      gap:1rem; flex-wrap:wrap; margin-bottom:3rem;
+      animation:fadeInUp 0.9s ease 0.5s both;
+    }
+    .badge {
+      display:flex; align-items:center; gap:0.5rem;
+      background:rgba(255,107,0,0.1); border:1px solid rgba(255,107,0,0.3);
+      border-radius:50px; padding:0.5rem 1rem;
+      font-size:0.85rem; color:var(--cream);
+    }
+    .badge .icon { font-size:1rem; }
+    .hero-actions {
+      display:flex; align-items:center; justify-content:center;
+      gap:1.25rem; flex-wrap:wrap;
+      animation:fadeInUp 0.9s ease 0.6s both;
+    }
+    .btn-primary {
+      display:inline-flex; align-items:center; gap:0.5rem;
+      background:linear-gradient(135deg,var(--saffron),var(--crimson));
+      color:var(--white); padding:1rem 2.5rem; border-radius:60px;
+      font-size:1rem; font-weight:600; text-decoration:none; border:none; cursor:pointer;
+      box-shadow:0 8px 30px rgba(255,107,0,0.5);
+      transition:all 0.3s; letter-spacing:0.5px;
+      position:relative; overflow:hidden;
+    }
+    .btn-primary::before {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent);
+      border-radius:60px;
+    }
+    .btn-primary:hover { transform:translateY(-3px) scale(1.02); box-shadow:0 15px 40px rgba(255,107,0,0.7); }
+    .btn-secondary {
+      display:inline-flex; align-items:center; gap:0.5rem;
+      background:transparent; color:var(--cream);
+      padding:1rem 2.5rem; border-radius:60px;
+      font-size:1rem; font-weight:500; text-decoration:none; border:none; cursor:pointer;
+      border:1.5px solid rgba(255,248,240,0.3);
+      transition:all 0.3s;
+    }
+    .btn-secondary:hover { 
+      border-color:var(--gold); color:var(--gold);
+      background:rgba(255,179,0,0.08);
+      transform:translateY(-3px);
+    }
+    .hero-scroll {
+      position:absolute; bottom:2rem; left:50%; transform:translateX(-50%);
+      z-index:2; display:flex; flex-direction:column; align-items:center;
+      gap:0.5rem; color:rgba(255,248,240,0.5);
+      font-size:0.75rem; letter-spacing:2px; text-transform:uppercase;
+      animation:bounce 2s infinite;
+    }
+    .scroll-line {
+      width:1px; height:50px;
+      background:linear-gradient(to bottom,var(--saffron),transparent);
+    }
+
+    /* ═══════════════════════════════════════════════════
+       FLOATING FOOD PARTICLES
+    ═══════════════════════════════════════════════════ */
+    .particle {
+      position:absolute; font-size:2rem; pointer-events:none;
+      animation:float-particle 8s infinite ease-in-out;
+      opacity:0.7;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       STATS STRIP
+    ═══════════════════════════════════════════════════ */
+    .stats-strip {
+      background:linear-gradient(135deg,var(--saffron),var(--crimson));
+      padding:1.5rem 3rem;
+      display:flex; align-items:center; justify-content:center; gap:4rem;
+      flex-wrap:wrap;
+      position:relative; overflow:hidden;
+    }
+    .stats-strip::before {
+      content:''; position:absolute; inset:0;
+      background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .stat-item { text-align:center; position:relative; z-index:1; }
+    .stat-number {
+      font-family:'Playfair Display',serif;
+      font-size:2.5rem; font-weight:900; color:var(--white);
+      display:block; line-height:1;
+    }
+    .stat-label { font-size:0.8rem; color:rgba(255,255,255,0.8); letter-spacing:1px; text-transform:uppercase; margin-top:0.25rem; }
+    .stat-divider { width:1px; height:50px; background:rgba(255,255,255,0.2); }
+
+    /* ═══════════════════════════════════════════════════
+       SECTION COMMONS
+    ═══════════════════════════════════════════════════ */
+    section { position:relative; }
+    .section-pad { padding:7rem 3rem; }
+    .container { max-width:1200px; margin:0 auto; }
+    .section-label {
+      font-size:0.75rem; letter-spacing:4px; text-transform:uppercase;
+      color:var(--saffron); font-weight:600; margin-bottom:1rem;
+      display:block;
+    }
+    .section-title {
+      font-family:'Playfair Display',serif;
+      font-size:clamp(2rem,5vw,3.5rem);
+      font-weight:900; line-height:1.1;
+      margin-bottom:1.25rem;
+    }
+    .section-title .accent { color:var(--saffron); }
+    .section-desc {
+      font-size:1.05rem; color:rgba(255,248,240,0.65);
+      line-height:1.8; max-width:600px;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       ABOUT / STORY SECTION
+    ═══════════════════════════════════════════════════ */
+    #about { background:var(--darker); }
+    .about-grid {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:5rem; align-items:center;
+    }
+    .about-image-wrap {
+      position:relative; border-radius:24px;
+      overflow:hidden;
+    }
+    .about-image-wrap img {
+      width:100%; display:block;
+      border-radius:24px;
+      transition:transform 0.5s;
+    }
+    .about-image-wrap:hover img { transform:scale(1.04); }
+    .about-glow {
+      position:absolute; inset:-4px;
+      border-radius:28px;
+      background:linear-gradient(135deg,var(--saffron),var(--gold),var(--crimson));
+      z-index:-1;
+      opacity:0.6; animation:glow-pulse 3s infinite;
+    }
+    .about-badge-float {
+      position:absolute; bottom:-1.5rem; right:-1.5rem;
+      background:linear-gradient(135deg,var(--saffron),var(--crimson));
+      border-radius:16px; padding:1.25rem 1.5rem;
+      text-align:center; box-shadow:0 20px 50px rgba(255,107,0,0.5);
+      border:1px solid rgba(255,255,255,0.1);
+    }
+    .about-badge-float .num {
+      font-family:'Playfair Display',serif;
+      font-size:2rem; font-weight:900; color:var(--white); line-height:1;
+    }
+    .about-badge-float .lbl {
+      font-size:0.75rem; color:rgba(255,255,255,0.85); 
+      letter-spacing:1px; text-transform:uppercase; margin-top:0.25rem;
+    }
+    .about-features {
+      display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:2.5rem;
+    }
+    .about-feat {
+      display:flex; align-items:flex-start; gap:0.75rem;
+      background:rgba(255,107,0,0.06); border:1px solid rgba(255,107,0,0.15);
+      border-radius:12px; padding:1rem;
+      transition:all 0.3s;
+    }
+    .about-feat:hover { background:rgba(255,107,0,0.12); border-color:rgba(255,107,0,0.4); transform:translateY(-2px); }
+    .about-feat-icon { font-size:1.5rem; flex-shrink:0; }
+    .about-feat h4 { font-size:0.9rem; font-weight:600; color:var(--cream); margin-bottom:0.2rem; }
+    .about-feat p { font-size:0.8rem; color:var(--muted); line-height:1.5; }
+
+    /* ═══════════════════════════════════════════════════
+       MENU SECTION – 3D TILT CARDS
+    ═══════════════════════════════════════════════════ */
+    #menu { background:var(--dark); }
+    .menu-tabs {
+      display:flex; gap:0.75rem; flex-wrap:wrap;
+      margin-bottom:3rem;
+    }
+    .menu-tab {
+      padding:0.6rem 1.5rem; border-radius:50px;
+      background:rgba(255,107,0,0.1); border:1.5px solid rgba(255,107,0,0.2);
+      color:var(--cream); font-size:0.9rem; font-weight:500;
+      cursor:pointer; transition:all 0.3s;
+    }
+    .menu-tab.active, .menu-tab:hover {
+      background:linear-gradient(135deg,var(--saffron),var(--crimson));
+      border-color:var(--saffron); color:var(--white);
+      box-shadow:0 5px 20px rgba(255,107,0,0.4);
+    }
+    .menu-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+      gap:1.5rem;
+    }
+    .menu-card {
+      background:rgba(255,107,0,0.05);
+      border:1px solid rgba(255,107,0,0.12);
+      border-radius:20px; padding:1.5rem;
+      transition:all 0.3s;
+      position:relative; overflow:hidden;
+      transform-style:preserve-3d;
+    }
+    .menu-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:3px;
+      background:linear-gradient(90deg,var(--saffron),var(--gold));
+      transform:scaleX(0); transform-origin:left;
+      transition:transform 0.3s;
+    }
+    .menu-card:hover::before { transform:scaleX(1); }
+    .menu-card:hover {
+      border-color:rgba(255,107,0,0.4);
+      background:rgba(255,107,0,0.1);
+      box-shadow:0 20px 50px rgba(255,107,0,0.2);
+    }
+    .menu-card-emoji { font-size:2.5rem; margin-bottom:0.75rem; display:block; }
+    .menu-card h3 {
+      font-family:'Space Grotesk',sans-serif; font-size:1rem; font-weight:600;
+      color:var(--cream); margin-bottom:0.4rem;
+    }
+    .menu-card-category {
+      font-size:0.75rem; color:var(--saffron); text-transform:uppercase;
+      letter-spacing:1px; font-weight:600; margin-bottom:0.75rem;
+    }
+    .menu-card-price-row {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-top:1rem;
+    }
+    .price-tag {
+      background:rgba(255,107,0,0.15); border:1px solid rgba(255,107,0,0.3);
+      border-radius:8px; padding:0.3rem 0.75rem;
+      font-size:0.9rem; font-weight:700; color:var(--gold);
+      font-family:'Space Grotesk',sans-serif;
+    }
+    .veg-dot {
+      width:14px; height:14px; border:2px solid #22c55e;
+      display:flex; align-items:center; justify-content:center;
+      border-radius:2px;
+    }
+    .veg-dot::after {
+      content:''; width:6px; height:6px; background:#22c55e; border-radius:50%;
+    }
+    .menu-load-more {
+      text-align:center; margin-top:3rem;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       AR MENU SECTION
+    ═══════════════════════════════════════════════════ */
+    #ar-menu {
+      background:linear-gradient(135deg,var(--darker) 0%,#1a0500 100%);
+      position:relative; overflow:hidden;
+    }
+    #ar-menu::before {
+      content:''; position:absolute; inset:0;
+      background:radial-gradient(ellipse at 70% 50%,rgba(255,107,0,0.12) 0%,transparent 70%);
+    }
+    .ar-grid {
+      display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:center;
+    }
+    .ar-phone-mockup {
+      position:relative; display:flex; align-items:center; justify-content:center;
+    }
+    .phone-frame {
+      width:260px; height:520px;
+      border:3px solid rgba(255,107,0,0.5); border-radius:40px;
+      background:linear-gradient(135deg,rgba(255,107,0,0.08),rgba(13,5,0,0.9));
+      display:flex; align-items:center; justify-content:center;
+      position:relative; overflow:hidden;
+      box-shadow:0 0 60px rgba(255,107,0,0.3), inset 0 0 40px rgba(255,107,0,0.05);
+      animation:phone-float 4s infinite ease-in-out;
+    }
+    .phone-frame::before {
+      content:''; position:absolute; top:16px; left:50%;
+      transform:translateX(-50%);
+      width:80px; height:5px; background:rgba(255,107,0,0.4);
+      border-radius:3px;
+    }
+    .phone-screen {
+      width:100%; height:100%; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; gap:1rem; padding:2rem;
+    }
+    .ar-scan-ring {
+      width:140px; height:140px; border-radius:50%;
+      border:2px dashed var(--saffron);
+      display:flex; align-items:center; justify-content:center;
+      animation:spin 8s linear infinite;
+      position:relative;
+    }
+    .ar-scan-inner {
+      width:100px; height:100px; border-radius:50%;
+      border:2px solid rgba(255,179,0,0.5);
+      display:flex; align-items:center; justify-content:center;
+      font-size:2rem;
+      animation:pulse-glow 2s infinite;
+    }
+    .ar-scan-line {
+      position:absolute; left:10px; right:10px; height:2px;
+      background:linear-gradient(90deg,transparent,var(--saffron),transparent);
+      animation:scan-line 2s infinite;
+    }
+    .phone-label {
+      font-size:0.75rem; color:var(--saffron); text-align:center;
+      letter-spacing:1px; text-transform:uppercase;
+    }
+    .ar-features-list { list-style:none; display:flex; flex-direction:column; gap:1rem; margin-top:2rem; }
+    .ar-feat {
+      display:flex; align-items:center; gap:1rem;
+      background:rgba(255,107,0,0.06); border:1px solid rgba(255,107,0,0.15);
+      border-radius:12px; padding:1rem 1.25rem;
+      transition:all 0.3s;
+    }
+    .ar-feat:hover { background:rgba(255,107,0,0.12); transform:translateX(6px); }
+    .ar-feat-icon {
+      width:44px; height:44px; border-radius:12px; flex-shrink:0;
+      background:linear-gradient(135deg,var(--saffron),var(--crimson));
+      display:flex; align-items:center; justify-content:center; font-size:1.2rem;
+    }
+    .ar-feat-text h4 { font-size:0.95rem; font-weight:600; margin-bottom:0.2rem; }
+    .ar-feat-text p { font-size:0.82rem; color:var(--muted); line-height:1.5; }
+    .qr-box {
+      margin-top:2.5rem;
+      background:rgba(255,107,0,0.06); border:1.5px solid rgba(255,107,0,0.25);
+      border-radius:20px; padding:1.75rem;
+      display:flex; align-items:center; gap:1.5rem;
+    }
+    #qr-code {
+      flex-shrink:0;
+      display:inline-block;
+    }
+    #qr-code canvas, #qr-code img { border-radius:8px!important; display:block; }
+    .qr-info h4 { font-size:1rem; font-weight:700; color:var(--cream); margin-bottom:0.4rem; }
+    .qr-info p { font-size:0.83rem; color:var(--muted); line-height:1.6; }
+
+    /* ═══════════════════════════════════════════════════
+       TABLE BOOKING SECTION
+    ═══════════════════════════════════════════════════ */
+    #booking { background:var(--dark); }
+    .booking-grid { display:grid; grid-template-columns:1.2fr 1fr; gap:4rem; align-items:start; }
+    .booking-form {
+      background:rgba(255,107,0,0.05); border:1px solid rgba(255,107,0,0.15);
+      border-radius:24px; padding:2.5rem;
+    }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem; }
+    .form-group { display:flex; flex-direction:column; gap:0.5rem; margin-bottom:1rem; }
+    .form-group label { font-size:0.85rem; font-weight:600; color:rgba(255,248,240,0.8); letter-spacing:0.5px; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background:rgba(255,248,240,0.05); border:1.5px solid rgba(255,107,0,0.2);
+      border-radius:12px; padding:0.85rem 1rem;
+      color:var(--cream); font-size:0.95rem; font-family:'Inter',sans-serif;
+      transition:all 0.3s; outline:none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color:var(--saffron); background:rgba(255,107,0,0.08);
+      box-shadow:0 0 0 4px rgba(255,107,0,0.12);
+    }
+    .form-group select option { background:var(--dark); color:var(--cream); }
+    .form-group textarea { resize:vertical; min-height:100px; }
+    .booking-submit {
+      width:100%; padding:1rem; border-radius:14px;
+      background:linear-gradient(135deg,var(--saffron),var(--crimson));
+      color:var(--white); font-size:1rem; font-weight:700;
+      border:none; cursor:pointer; letter-spacing:0.5px;
+      box-shadow:0 8px 25px rgba(255,107,0,0.4);
+      transition:all 0.3s; display:flex; align-items:center; justify-content:center; gap:0.5rem;
+    }
+    .booking-submit:hover { transform:translateY(-2px); box-shadow:0 14px 35px rgba(255,107,0,0.6); }
+    .table-visual {
+      position:sticky; top:120px;
+    }
+    .floor-plan {
+      background:rgba(255,107,0,0.04); border:1px solid rgba(255,107,0,0.15);
+      border-radius:20px; padding:2rem; margin-top:2rem;
+    }
+    .floor-plan h4 { font-size:0.85rem; font-weight:600; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:1.5rem; }
+    .tables-grid {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:0.75rem;
+    }
+    .table-slot {
+      aspect-ratio:1; border-radius:10px; display:flex; align-items:center;
+      justify-content:center; font-size:0.75rem; font-weight:600;
+      cursor:pointer; transition:all 0.2s; border:2px solid;
+      flex-direction:column; gap:0.2rem;
+    }
+    .table-slot.available { border-color:#22c55e; color:#22c55e; background:rgba(34,197,94,0.08); }
+    .table-slot.booked { border-color:var(--crimson); color:var(--crimson); background:rgba(192,57,43,0.1); cursor:not-allowed; }
+    .table-slot.selected { border-color:var(--gold); color:var(--gold); background:rgba(255,179,0,0.15); }
+    .table-slot.available:hover { background:rgba(34,197,94,0.2); transform:scale(1.05); }
+    .table-legend { display:flex; gap:1.5rem; margin-top:1.25rem; flex-wrap:wrap; }
+    .legend-item { display:flex; align-items:center; gap:0.5rem; font-size:0.78rem; color:var(--muted); }
+    .legend-dot { width:10px; height:10px; border-radius:50%; }
+
+    /* ═══════════════════════════════════════════════════
+       FEATURES SHOWCASE – 10 CRAZY FEATURES
+    ═══════════════════════════════════════════════════ */
+    #features { background:var(--darker); }
+    .features-grid {
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+      gap:1.5rem;
+    }
+    .feature-card {
+      background:rgba(255,107,0,0.04); border:1px solid rgba(255,107,0,0.12);
+      border-radius:20px; padding:2rem;
+      transition:all 0.4s; position:relative; overflow:hidden;
+      cursor:none;
+    }
+    .feature-card::after {
+      content:''; position:absolute; bottom:-50%; right:-50%;
+      width:200%; height:200%; border-radius:50%;
+      background:radial-gradient(circle,rgba(255,107,0,0.07),transparent 60%);
+      transition:all 0.5s;
+    }
+    .feature-card:hover::after { bottom:-30%; right:-30%; }
+    .feature-card:hover {
+      border-color:rgba(255,107,0,0.4);
+      background:rgba(255,107,0,0.09);
+      transform:translateY(-6px);
+      box-shadow:0 20px 50px rgba(255,107,0,0.2);
+    }
+    .feature-number {
+      font-family:'Playfair Display',serif; font-size:3.5rem; font-weight:900;
+      color:rgba(255,107,0,0.12); line-height:1; margin-bottom:0.5rem;
+    }
+    .feature-icon-wrap {
+      width:56px; height:56px; border-radius:16px;
+      background:linear-gradient(135deg,rgba(255,107,0,0.2),rgba(192,57,43,0.1));
+      border:1px solid rgba(255,107,0,0.3);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.6rem; margin-bottom:1.25rem;
+    }
+    .feature-card h3 {
+      font-family:'Space Grotesk',sans-serif; font-size:1.1rem; font-weight:700;
+      color:var(--cream); margin-bottom:0.6rem;
+    }
+    .feature-badge {
+      display:inline-block; font-size:0.65rem; font-weight:700;
+      text-transform:uppercase; letter-spacing:1.5px;
+      padding:0.25rem 0.65rem; border-radius:50px;
+      background:linear-gradient(135deg,var(--saffron),var(--gold));
+      color:var(--darker); margin-bottom:0.75rem;
+    }
+    .feature-card p {
+      font-size:0.88rem; color:rgba(255,248,240,0.6); line-height:1.7;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       LOYALTY / STUDENT ZONE
+    ═══════════════════════════════════════════════════ */
+    #loyalty {
+      background:linear-gradient(135deg, #1a0500, var(--darker));
+      position:relative; overflow:hidden;
+    }
+    #loyalty::before {
+      content:''; position:absolute; inset:0;
+      background:radial-gradient(ellipse at 20% 50%,rgba(255,179,0,0.1) 0%,transparent 60%);
+    }
+    .loyalty-grid { display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:center; }
+    .loyalty-card {
+      background:linear-gradient(135deg,rgba(255,107,0,0.12),rgba(255,179,0,0.06));
+      border:1.5px solid rgba(255,107,0,0.3); border-radius:28px; padding:2.5rem;
+      position:relative; overflow:hidden;
+    }
+    .loyalty-card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem; }
+    .loyalty-logo {
+      font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:900;
+      color:var(--gold); letter-spacing:1px;
+    }
+    .loyalty-tier {
+      background:linear-gradient(135deg,var(--gold),var(--saffron));
+      color:var(--darker); font-size:0.7rem; font-weight:800;
+      padding:0.3rem 0.9rem; border-radius:50px; letter-spacing:1px; text-transform:uppercase;
+    }
+    .loyalty-points {
+      margin-bottom:1.5rem;
+    }
+    .loyalty-points .pts {
+      font-family:'Playfair Display',serif; font-size:3.5rem; font-weight:900;
+      color:var(--gold); line-height:1;
+    }
+    .loyalty-points .pts-label { font-size:0.85rem; color:var(--muted); margin-top:0.25rem; }
+    .loyalty-progress-bar {
+      background:rgba(255,248,240,0.1); border-radius:50px; height:8px;
+      margin:1rem 0 0.5rem; overflow:hidden;
+    }
+    .loyalty-progress-fill {
+      height:100%; border-radius:50px; width:65%;
+      background:linear-gradient(90deg,var(--saffron),var(--gold));
+      animation:fill-bar 2s ease both;
+    }
+    .loyalty-progress-labels { display:flex; justify-content:space-between; font-size:0.75rem; color:var(--muted); }
+    .loyalty-perks { display:flex; flex-direction:column; gap:0.75rem; margin-top:1.5rem; }
+    .perk-item {
+      display:flex; align-items:center; gap:0.75rem;
+      font-size:0.88rem; color:var(--cream);
+    }
+    .perk-check { color:#22c55e; font-size:1rem; }
+
+    /* ═══════════════════════════════════════════════════
+       TESTIMONIALS
+    ═══════════════════════════════════════════════════ */
+    #testimonials { background:var(--dark); }
+    .testimonials-scroll {
+      display:flex; gap:1.5rem; overflow-x:auto; padding-bottom:1rem;
+      scrollbar-width:none;
+    }
+    .testimonials-scroll::-webkit-scrollbar { display:none; }
+    .review-card {
+      flex-shrink:0; width:320px;
+      background:rgba(255,107,0,0.05); border:1px solid rgba(255,107,0,0.15);
+      border-radius:20px; padding:1.75rem;
+      transition:all 0.3s;
+    }
+    .review-card:hover { border-color:rgba(255,107,0,0.4); transform:translateY(-4px); }
+    .review-stars { color:var(--gold); font-size:0.9rem; margin-bottom:0.75rem; letter-spacing:2px; }
+    .review-text { font-size:0.92rem; color:rgba(255,248,240,0.75); line-height:1.75; margin-bottom:1.25rem; font-style:italic; }
+    .review-author { display:flex; align-items:center; gap:0.75rem; }
+    .review-avatar {
+      width:40px; height:40px; border-radius:50%;
+      background:linear-gradient(135deg,var(--saffron),var(--crimson));
+      display:flex; align-items:center; justify-content:center;
+      font-weight:700; color:var(--white); font-size:0.9rem; flex-shrink:0;
+    }
+    .review-author-name { font-size:0.88rem; font-weight:600; color:var(--cream); }
+    .review-author-role { font-size:0.78rem; color:var(--muted); }
+
+    /* ═══════════════════════════════════════════════════
+       LOCATION SECTION
+    ═══════════════════════════════════════════════════ */
+    #location { background:var(--darker); }
+    .location-grid { display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center; }
+    .map-embed {
+      border-radius:20px; overflow:hidden;
+      border:1.5px solid rgba(255,107,0,0.25);
+      box-shadow:0 20px 50px rgba(0,0,0,0.5);
+      aspect-ratio:4/3;
+      position:relative;
+    }
+    .map-embed iframe { width:100%; height:100%; border:none; display:block; }
+    .map-embed-fallback {
+      width:100%; height:100%; background:rgba(255,107,0,0.05);
+      display:flex; align-items:center; justify-content:center;
+      flex-direction:column; gap:1rem; color:var(--muted); font-size:0.9rem;
+      text-align:center; padding:2rem;
+    }
+    .map-embed-fallback .map-pin { font-size:3rem; }
+    .location-info { display:flex; flex-direction:column; gap:1.5rem; }
+    .loc-item {
+      display:flex; align-items:flex-start; gap:1rem;
+      background:rgba(255,107,0,0.05); border:1px solid rgba(255,107,0,0.12);
+      border-radius:14px; padding:1.25rem;
+      transition:all 0.3s;
+    }
+    .loc-item:hover { background:rgba(255,107,0,0.1); border-color:rgba(255,107,0,0.3); }
+    .loc-icon {
+      width:44px; height:44px; border-radius:12px; flex-shrink:0;
+      background:linear-gradient(135deg,var(--saffron),var(--crimson));
+      display:flex; align-items:center; justify-content:center; font-size:1.2rem;
+    }
+    .loc-text h4 { font-size:0.9rem; font-weight:600; color:var(--cream); margin-bottom:0.3rem; }
+    .loc-text p { font-size:0.85rem; color:var(--muted); line-height:1.6; }
+    .directions-btn {
+      display:inline-flex; align-items:center; gap:0.5rem;
+      background:linear-gradient(135deg,var(--saffron),var(--crimson));
+      color:var(--white); padding:0.85rem 2rem; border-radius:50px;
+      font-weight:600; text-decoration:none; font-size:0.95rem;
+      box-shadow:0 8px 25px rgba(255,107,0,0.4);
+      transition:all 0.3s; margin-top:0.5rem;
+    }
+    .directions-btn:hover { transform:translateY(-2px); box-shadow:0 14px 35px rgba(255,107,0,0.6); }
+
+    /* ═══════════════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════════════ */
+    footer {
+      background:var(--darker); border-top:1px solid rgba(255,107,0,0.12);
+      padding:4rem 3rem 2rem;
+    }
+    .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:3rem; margin-bottom:3rem; }
+    .footer-brand p { font-size:0.88rem; color:var(--muted); line-height:1.8; margin-top:1rem; max-width:300px; }
+    .footer-social { display:flex; gap:0.75rem; margin-top:1.25rem; }
+    .social-btn {
+      width:40px; height:40px; border-radius:12px;
+      background:rgba(255,107,0,0.1); border:1px solid rgba(255,107,0,0.2);
+      display:flex; align-items:center; justify-content:center; font-size:1.1rem;
+      text-decoration:none; transition:all 0.3s;
+    }
+    .social-btn:hover { background:rgba(255,107,0,0.25); border-color:var(--saffron); transform:translateY(-2px); }
+    .footer-col h4 { font-size:0.85rem; font-weight:700; color:var(--cream); letter-spacing:1px; text-transform:uppercase; margin-bottom:1.25rem; }
+    .footer-col ul { list-style:none; display:flex; flex-direction:column; gap:0.65rem; }
+    .footer-col ul a { text-decoration:none; font-size:0.88rem; color:var(--muted); transition:color 0.2s; }
+    .footer-col ul a:hover { color:var(--saffron); }
+    .footer-bottom {
+      border-top:1px solid rgba(255,107,0,0.1); padding-top:1.5rem;
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;
+      font-size:0.82rem; color:var(--muted);
+    }
+    .footer-bottom span { color:var(--saffron); }
+
+    /* ═══════════════════════════════════════════════════
+       MODALS & OVERLAYS
+    ═══════════════════════════════════════════════════ */
+    .modal-overlay {
+      position:fixed; inset:0; z-index:9000;
+      background:rgba(0,0,0,0.85); backdrop-filter:blur(10px);
+      display:flex; align-items:center; justify-content:center; padding:2rem;
+      opacity:0; pointer-events:none;
+      transition:opacity 0.3s ease;
+    }
+    .modal-overlay.active { opacity:1; pointer-events:all; }
+    .modal {
+      background:linear-gradient(135deg,rgba(26,10,0,0.98),rgba(13,5,0,0.99));
+      border:1.5px solid rgba(255,107,0,0.3); border-radius:28px;
+      padding:3rem; max-width:600px; width:100%;
+      position:relative; overflow:hidden; max-height:85vh; overflow-y:auto;
+      box-shadow:0 30px 80px rgba(0,0,0,0.8);
+    }
+    .modal::before {
+      content:''; position:absolute; top:-100px; right:-100px;
+      width:300px; height:300px; border-radius:50%;
+      background:radial-gradient(circle,rgba(255,107,0,0.1),transparent 70%);
+    }
+    .modal-close {
+      position:absolute; top:1.25rem; right:1.25rem;
+      width:36px; height:36px; border-radius:50%;
+      background:rgba(255,107,0,0.1); border:1px solid rgba(255,107,0,0.3);
+      display:flex; align-items:center; justify-content:center;
+      cursor:none; color:var(--cream); font-size:1.1rem;
+      transition:all 0.2s; z-index:1;
+    }
+    .modal-close:hover { background:rgba(255,107,0,0.25); transform:rotate(90deg); }
+    .modal h2 {
+      font-family:'Playfair Display',serif; font-size:1.75rem; font-weight:900;
+      color:var(--cream); margin-bottom:0.5rem;
+    }
+    .modal .modal-sub { font-size:0.9rem; color:var(--muted); margin-bottom:2rem; }
+
+    /* ═══════════════════════════════════════════════════
+       TOAST NOTIFICATION
+    ═══════════════════════════════════════════════════ */
+    .toast {
+      position:fixed; bottom:2rem; right:2rem; z-index:9999;
+      background:linear-gradient(135deg,rgba(26,10,0,0.98),rgba(13,5,0,0.99));
+      border:1.5px solid rgba(34,197,94,0.5); border-radius:16px;
+      padding:1rem 1.5rem; min-width:280px;
+      display:none; align-items:center; gap:0.75rem;
+      box-shadow:0 20px 40px rgba(0,0,0,0.5);
+      animation:slideInRight 0.4s ease;
+    }
+    .toast.active { display:flex; }
+    .toast-icon { font-size:1.4rem; }
+    .toast-text h4 { font-size:0.9rem; font-weight:700; color:var(--cream); }
+    .toast-text p { font-size:0.8rem; color:var(--muted); }
+
+    /* ═══════════════════════════════════════════════════
+       FLOATING CHATBOT BUTTON
+    ═══════════════════════════════════════════════════ */
+    .chat-fab {
+      position:fixed; bottom:2rem; left:2rem; z-index:800;
+      width:60px; height:60px; border-radius:50%;
+      background:linear-gradient(135deg,var(--saffron),var(--crimson));
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.6rem; cursor:pointer;
+      box-shadow:0 10px 30px rgba(255,107,0,0.5);
+      transition:all 0.3s; border:none;
+      animation:pulse-glow 3s infinite;
+    }
+    .chat-fab:hover { transform:scale(1.1); box-shadow:0 15px 40px rgba(255,107,0,0.7); }
+    .chat-fab-badge {
+      position:absolute; top:-5px; right:-5px;
+      width:20px; height:20px; border-radius:50%;
+      background:#22c55e; color:var(--white); font-size:0.65rem; font-weight:700;
+      display:flex; align-items:center; justify-content:center;
+      animation:bounce-sm 2s infinite;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       CHAT PANEL
+    ═══════════════════════════════════════════════════ */
+    .chat-panel {
+      position:fixed; bottom:6rem; left:2rem; z-index:801;
+      width:320px; max-height:420px;
+      background:linear-gradient(135deg,rgba(26,10,0,0.98),rgba(13,5,0,0.99));
+      border:1.5px solid rgba(255,107,0,0.3); border-radius:20px;
+      display:none; flex-direction:column; overflow:hidden;
+      box-shadow:0 20px 50px rgba(0,0,0,0.6);
+    }
+    .chat-panel.active { display:flex; }
+    .chat-header {
+      background:linear-gradient(135deg,var(--saffron),var(--crimson));
+      padding:1rem 1.25rem; display:flex; align-items:center; gap:0.75rem;
+    }
+    .chat-header .avatar { width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:1.1rem; }
+    .chat-header h4 { font-size:0.9rem; font-weight:700; color:var(--white); }
+    .chat-header p { font-size:0.72rem; color:rgba(255,255,255,0.8); }
+    .chat-messages { flex:1; overflow-y:auto; padding:1rem; display:flex; flex-direction:column; gap:0.75rem; }
+    .chat-bubble {
+      max-width:80%; padding:0.65rem 0.9rem; border-radius:12px;
+      font-size:0.83rem; line-height:1.5;
+    }
+    .chat-bubble.bot { background:rgba(255,107,0,0.12); border:1px solid rgba(255,107,0,0.2); color:var(--cream); align-self:flex-start; border-bottom-left-radius:4px; }
+    .chat-bubble.user { background:linear-gradient(135deg,var(--saffron),var(--crimson)); color:var(--white); align-self:flex-end; border-bottom-right-radius:4px; }
+    .chat-input-row { display:flex; gap:0.5rem; padding:0.75rem; border-top:1px solid rgba(255,107,0,0.15); }
+    .chat-input {
+      flex:1; background:rgba(255,248,240,0.05); border:1px solid rgba(255,107,0,0.2);
+      border-radius:10px; padding:0.6rem 0.9rem; color:var(--cream); font-size:0.85rem;
+      outline:none; font-family:'Inter',sans-serif;
+    }
+    .chat-send {
+      background:linear-gradient(135deg,var(--saffron),var(--crimson));
+      border:none; border-radius:10px; width:36px; height:36px;
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; color:var(--white); font-size:1rem; transition:all 0.2s;
+    }
+    .chat-send:hover { transform:scale(1.1); }
+
+    /* ═══════════════════════════════════════════════════
+       SPIN WHEEL / OFFERS
+    ═══════════════════════════════════════════════════ */
+    .wheel-section {
+      background:linear-gradient(135deg,rgba(255,107,0,0.08),rgba(192,57,43,0.05));
+      border:1.5px solid rgba(255,107,0,0.2); border-radius:28px;
+      padding:3rem; text-align:center; position:relative; overflow:hidden;
+    }
+    .wheel-canvas-wrap { 
+      position:relative; width:260px; height:260px; margin:0 auto 2rem;
+    }
+    #wheel-canvas { border-radius:50%; }
+    .wheel-pointer {
+      position:absolute; top:-10px; left:50%; transform:translateX(-50%);
+      width:0; height:0;
+      border-left:14px solid transparent; border-right:14px solid transparent;
+      border-top:28px solid var(--gold);
+      filter:drop-shadow(0 4px 8px rgba(255,179,0,0.5));
+    }
+    .spin-btn {
+      background:linear-gradient(135deg,var(--saffron),var(--crimson));
+      color:var(--white); border:none; padding:0.9rem 2.5rem;
+      border-radius:50px; font-size:1rem; font-weight:700;
+      cursor:pointer; letter-spacing:0.5px;
+      box-shadow:0 8px 25px rgba(255,107,0,0.4);
+      transition:all 0.3s;
+    }
+    .spin-btn:hover { transform:translateY(-2px); box-shadow:0 14px 35px rgba(255,107,0,0.6); }
+    .spin-btn:disabled { opacity:0.6; cursor:not-allowed; }
+
+    /* ═══════════════════════════════════════════════════
+       FOOD MOOD RECOMMENDER
+    ═══════════════════════════════════════════════════ */
+    .mood-section {
+      background:rgba(255,107,0,0.04); border:1px solid rgba(255,107,0,0.12);
+      border-radius:28px; padding:3rem;
+    }
+    .mood-emojis {
+      display:flex; gap:1rem; flex-wrap:wrap; margin:1.5rem 0;
+    }
+    .mood-btn {
+      flex:1; min-width:120px; display:flex; flex-direction:column;
+      align-items:center; gap:0.5rem; padding:1.25rem 1rem;
+      background:rgba(255,107,0,0.06); border:1.5px solid rgba(255,107,0,0.15);
+      border-radius:16px; cursor:pointer; transition:all 0.3s; color:var(--cream); font-size:0.85rem;
+    }
+    .mood-btn .e { font-size:2rem; }
+    .mood-btn:hover, .mood-btn.selected {
+      background:rgba(255,107,0,0.18); border-color:var(--saffron);
+      transform:translateY(-3px);
+    }
+    .mood-result {
+      background:rgba(255,107,0,0.08); border:1.5px solid rgba(255,107,0,0.25);
+      border-radius:16px; padding:1.5rem; display:none; margin-top:1.5rem;
+    }
+    .mood-result.active { display:block; animation:fadeInUp 0.5s ease; }
+    .mood-result h4 { font-size:1.1rem; font-weight:700; color:var(--gold); margin-bottom:0.5rem; }
+
+    /* ═══════════════════════════════════════════════════
+       ANIMATIONS
+    ═══════════════════════════════════════════════════ */
+    @keyframes fadeInDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes float-particle { 0%,100%{transform:translateY(0) rotate(0deg);opacity:0.7} 50%{transform:translateY(-30px) rotate(180deg);opacity:0.4} }
+    @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-8px)} }
+    @keyframes bounce-sm { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+    @keyframes glow-pulse { 0%,100%{opacity:0.4;filter:blur(8px)} 50%{opacity:0.8;filter:blur(4px)} }
+    @keyframes pulse-glow { 0%,100%{box-shadow:0 0 20px rgba(255,107,0,0.4)} 50%{box-shadow:0 0 50px rgba(255,107,0,0.8)} }
+    @keyframes phone-float { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-15px) rotate(2deg)} }
+    @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    @keyframes scan-line { 0%{top:10%;opacity:1} 100%{top:90%;opacity:0} }
+    @keyframes fill-bar { from{width:0} to{width:65%} }
+    @keyframes slideInRight { from{transform:translateX(100px);opacity:0} to{transform:translateX(0);opacity:1} }
+    @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+
+    /* ═══════════════════════════════════════════════════
+       SCROLL REVEAL
+    ═══════════════════════════════════════════════════ */
+    .reveal { opacity:0; transform:translateY(40px); transition:opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+    .reveal-left { opacity:0; transform:translateX(-40px); transition:opacity 0.7s ease, transform 0.7s ease; }
+    .reveal-left.visible { opacity:1; transform:translateX(0); }
+    .reveal-right { opacity:0; transform:translateX(40px); transition:opacity 0.7s ease, transform 0.7s ease; }
+    .reveal-right.visible { opacity:1; transform:translateX(0); }
+
+    /* ═══════════════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════════════ */
+    @media (max-width:1024px) {
+      .about-grid, .ar-grid, .booking-grid, .location-grid, .loyalty-grid { grid-template-columns:1fr; }
+      .footer-grid { grid-template-columns:1fr 1fr; }
+      .ar-phone-mockup { order:-1; }
+    }
+    @media (max-width:768px) {
+      nav { padding:1rem 1.5rem; }
+      .nav-links { display:none; }
+      .hamburger { display:flex; }
+      .section-pad { padding:5rem 1.5rem; }
+      .stats-strip { gap:2rem; }
+      .stat-divider { display:none; }
+      .footer-grid { grid-template-columns:1fr; }
+      .form-row { grid-template-columns:1fr; }
+      .tables-grid { grid-template-columns:repeat(3,1fr); }
+      .features-grid { grid-template-columns:1fr; }
+    }
+    @media (max-width:480px) {
+      .hero-title { font-size:2.5rem; }
+      .hero-actions { flex-direction:column; align-items:stretch; }
+      .btn-primary, .btn-secondary { text-align:center; justify-content:center; }
+    }
+
+    /* Mobile nav open */
+    .mobile-nav {
+      display:none; position:fixed; inset:0; z-index:999;
+      background:rgba(13,5,0,0.98); backdrop-filter:blur(20px);
+      flex-direction:column; align-items:center; justify-content:center; gap:2rem;
+    }
+    .mobile-nav.open { display:flex; }
+    .mobile-nav a { font-size:1.5rem; color:var(--cream); text-decoration:none; font-family:'Playfair Display',serif; transition:color 0.2s; }
+    .mobile-nav a:hover { color:var(--saffron); }
+    .mobile-nav-close { position:absolute; top:1.5rem; right:1.5rem; background:none; border:none; color:var(--cream); font-size:1.5rem; cursor:pointer; }
+
+    /* Rating stars display */
+    .stars { color:var(--gold); }
+  </style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursor-trail"></div>
+
+<!-- Scroll Progress -->
+<div class="scroll-progress" id="scroll-progress"></div>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobile-nav">
+  <button class="mobile-nav-close" onclick="toggleMobileNav()">✕</button>
+  <a href="#about" onclick="toggleMobileNav()">About</a>
+  <a href="#menu" onclick="toggleMobileNav()">Menu</a>
+  <a href="#ar-menu" onclick="toggleMobileNav()">AR Menu</a>
+  <a href="#booking" onclick="toggleMobileNav()">Book Table</a>
+  <a href="#features" onclick="toggleMobileNav()">Features</a>
+  <a href="#location" onclick="toggleMobileNav()">Find Us</a>
+</div>
+
+<!-- ═══════ NAVBAR ═══════ -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">
+    <div class="nav-logo-icon">व्य</div>
+    <span class="nav-logo-text">Vyanjan <span>•</span> Indrapuri</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#ar-menu">AR Menu</a></li>
+    <li><a href="#booking">Book Table</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#loyalty">Student Zone</a></li>
+    <li><a href="#location">Find Us</a></li>
+    <li><a href="#booking" class="nav-cta">Reserve Now 🍽️</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleMobileNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ═══════ HERO ═══════ -->
+<section id="hero">
+  <canvas id="three-canvas"></canvas>
+  <div class="hero-overlay"></div>
+
+  <!-- Floating food particles -->
+  <div class="particle" style="top:15%;left:8%;animation-delay:0s">🍛</div>
+  <div class="particle" style="top:25%;right:10%;animation-delay:1.5s">🧆</div>
+  <div class="particle" style="top:60%;left:5%;animation-delay:3s">🫓</div>
+  <div class="particle" style="top:70%;right:8%;animation-delay:0.8s">🥘</div>
+  <div class="particle" style="top:40%;left:92%;animation-delay:2.2s">🍜</div>
+
+  <div class="hero-content">
+    <span class="hero-eyebrow">✦ Indrapuri Sector C • Est. Since Day One ✦</span>
+    <h1 class="hero-title">
+      <span class="line1">व्यंजन</span>
+      <span class="line2">Vyanjan</span>
+    </h1>
+    <p class="hero-subtitle">
+      Where every bite is a story — Sweets, Street Food & Full Meals crafted for 
+      the soul of Indrapuri. Your campus canteen, elevated.
+    </p>
+    <div class="hero-badges">
+      <div class="badge"><span class="icon">⭐</span> 4.8 / 5.0 Rating</div>
+      <div class="badge"><span class="icon">🌿</span> Pure Veg</div>
+      <div class="badge"><span class="icon">📍</span> Sector C, Indrapuri</div>
+      <div class="badge"><span class="icon">⚡</span> Fast Service</div>
+    </div>
+    <div class="hero-actions">
+      <a href="#booking" class="btn-primary">🪑 Book a Table</a>
+      <a href="#ar-menu" class="btn-secondary">📱 View AR Menu →</a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    scroll
+  </div>
+</section>
+
+<!-- ═══════ STATS STRIP ═══════ -->
+<div class="stats-strip">
+  <div class="stat-item">
+    <span class="stat-number" data-target="500">0</span>
+    <span class="stat-label">Daily Visitors</span>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <span class="stat-number" data-target="80">0</span>
+    <span class="stat-label">Menu Items</span>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <span class="stat-number" data-target="4" data-suffix=".8★">0</span>
+    <span class="stat-label">Google Rating</span>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <span class="stat-number" data-target="10">0</span>
+    <span class="stat-label">Years Serving</span>
+  </div>
+</div>
+
+<!-- ═══════ ABOUT ═══════ -->
+<section id="about" class="section-pad">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-image-wrap reveal-left">
+        <div class="about-glow"></div>
+        <img src="photos/unnamed.webp" alt="Vyanjan Restaurant" loading="lazy" />
+        <div class="about-badge-float">
+          <div class="num">★ 4.8</div>
+          <div class="lbl">Google Rating</div>
+        </div>
+      </div>
+      <div class="reveal-right">
+        <span class="section-label">Our Story</span>
+        <h2 class="section-title">The <span class="accent">Heart</span> of Indrapuri's Food Scene</h2>
+        <p class="section-desc">
+          Vyanjan started with a simple dream — to give students, couples and food lovers
+          a place that feels like home. From sizzling Chilli Paneer to silky Dal Makhani,
+          from crispy Momos to refreshing Raitas — every dish is made with love and local spice.
+        </p>
+        <div class="about-features">
+          <div class="about-feat">
+            <span class="about-feat-icon">🌿</span>
+            <div>
+              <h4>100% Pure Veg</h4>
+              <p>Every item on the menu is freshly prepared vegetarian.</p>
+            </div>
+          </div>
+          <div class="about-feat">
+            <span class="about-feat-icon">⚡</span>
+            <div>
+              <h4>Lightning Fast</h4>
+              <p>Self-service counter means you get food in minutes.</p>
+            </div>
+          </div>
+          <div class="about-feat">
+            <span class="about-feat-icon">💸</span>
+            <div>
+              <h4>Student Budget</h4>
+              <p>Starting at just ₹14 — the most affordable quality food around.</p>
+            </div>
+          </div>
+          <div class="about-feat">
+            <span class="about-feat-icon">🍽️</span>
+            <div>
+              <h4>80+ Dishes</h4>
+              <p>Chinese, South Indian, Chaat, Rolls, Momos & much more.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ MENU ═══════ -->
+<section id="menu" class="section-pad">
+  <div class="container">
+    <div class="reveal" style="text-align:center; margin-bottom:3.5rem;">
+      <span class="section-label">Our Menu</span>
+      <h2 class="section-title">What's <span class="accent">Cooking</span> Today</h2>
+      <p class="section-desc" style="margin:0 auto;">
+        From ₹14 to ₹320 — browse our vast menu. Scan the QR below for the full AR experience!
+      </p>
+    </div>
+
+    <div class="menu-tabs reveal">
+      <button class="menu-tab active" onclick="filterMenu('all',this)">🍽️ All</button>
+      <button class="menu-tab" onclick="filterMenu('chinese',this)">🍜 Chinese</button>
+      <button class="menu-tab" onclick="filterMenu('southindian',this)">🥞 South Indian</button>
+      <button class="menu-tab" onclick="filterMenu('chaat',this)">🥣 Chaat</button>
+      <button class="menu-tab" onclick="filterMenu('paneer',this)">🧀 Paneer Veg</button>
+      <button class="menu-tab" onclick="filterMenu('dal',this)">🍲 Dal & Rice</button>
+      <button class="menu-tab" onclick="filterMenu('momos',this)">🥟 Momos</button>
+      <button class="menu-tab" onclick="filterMenu('roti',this)">🫓 Roti & Bread</button>
+      <button class="menu-tab" onclick="filterMenu('snacks',this)">🍡 Snacks</button>
+      <button class="menu-tab" onclick="filterMenu('soup',this)">🍵 Soup</button>
+    </div>
+
+    <div class="menu-grid" id="menu-grid">
+      <!-- Generated by JS -->
+    </div>
+
+    <div class="menu-load-more reveal">
+      <a href="#ar-menu" class="btn-primary" style="display:inline-flex;">📱 View Full Menu in AR →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ AR MENU ═══════ -->
+<section id="ar-menu" class="section-pad">
+  <div class="container">
+    <div class="ar-grid">
+      <div class="reveal-left">
+        <span class="section-label">Augmented Reality Menu</span>
+        <h2 class="section-title">The World's <span class="accent">Coolest</span> Way to Order</h2>
+        <p class="section-desc">
+          Point your phone at any table or our QR code — our AR menu pops right into your world.
+          See dishes in 3D before you order. Available on any modern smartphone browser — no app needed!
+        </p>
+
+        <ul class="ar-features-list">
+          <li class="ar-feat">
+            <div class="ar-feat-icon">📷</div>
+            <div class="ar-feat-text">
+              <h4>Camera-Based AR</h4>
+              <p>Open the AR portal from your phone's browser. Hold it over the table card and food appears in 3D right on your table.</p>
+            </div>
+          </li>
+          <li class="ar-feat">
+            <div class="ar-feat-icon">📲</div>
+            <div class="ar-feat-text">
+              <h4>QR Code Instant Access</h4>
+              <p>Every table has a unique QR. Scan it to see the full menu with prices, ingredients, and calorie info.</p>
+            </div>
+          </li>
+          <li class="ar-feat">
+            <div class="ar-feat-icon">🛒</div>
+            <div class="ar-feat-text">
+              <h4>Tap to Order</h4>
+              <p>Add dishes directly from the AR view. Your order goes to the kitchen counter instantly.</p>
+            </div>
+          </li>
+          <li class="ar-feat">
+            <div class="ar-feat-icon">🌐</div>
+            <div class="ar-feat-text">
+              <h4>No App Required</h4>
+              <p>Works 100% in the browser using WebXR. Pure web-based magic for every phone.</p>
+            </div>
+          </li>
+        </ul>
+
+        <div class="qr-box reveal">
+          <div id="qr-code"></div>
+          <div class="qr-info">
+            <h4>Scan to View AR Menu</h4>
+            <p>Point your phone camera at this QR code to open the full interactive AR menu. Works on any smartphone — no app needed!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ar-phone-mockup reveal-right">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="ar-scan-ring">
+              <div class="ar-scan-line"></div>
+              <div class="ar-scan-inner">🍛</div>
+            </div>
+            <div class="phone-label">AR Mode Active</div>
+            <div style="text-align:center;padding:0 1.5rem;">
+              <div style="font-size:0.75rem;color:rgba(255,248,240,0.5);line-height:1.6;">
+                Point camera at table card to see food in 3D
+              </div>
+              <div style="margin-top:1rem;display:flex;flex-direction:column;gap:0.5rem;">
+                <div style="background:rgba(255,107,0,0.15);border:1px solid rgba(255,107,0,0.3);border-radius:8px;padding:0.5rem;font-size:0.7rem;color:var(--gold);">
+                  🍛 Dal Makhani — ₹120/₹210
+                </div>
+                <div style="background:rgba(255,107,0,0.15);border:1px solid rgba(255,107,0,0.3);border-radius:8px;padding:0.5rem;font-size:0.7rem;color:var(--gold);">
+                  🧀 Paneer 65 — ₹270
+                </div>
+                <div style="background:rgba(255,107,0,0.15);border:1px solid rgba(255,107,0,0.3);border-radius:8px;padding:0.5rem;font-size:0.7rem;color:var(--gold);">
+                  🥟 Veg Momos — ₹90
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Glow rings around phone -->
+        <div style="position:absolute;width:300px;height:300px;border:1px solid rgba(255,107,0,0.1);border-radius:50%;animation:spin 15s linear infinite;top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+        <div style="position:absolute;width:360px;height:360px;border:1px solid rgba(255,179,0,0.07);border-radius:50%;animation:spin 20s linear infinite reverse;top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ TABLE BOOKING ═══════ -->
+<section id="booking" class="section-pad">
+  <div class="container">
+    <div class="reveal" style="text-align:center;margin-bottom:4rem;">
+      <span class="section-label">Reserve Your Spot</span>
+      <h2 class="section-title">Book a <span class="accent">Table</span> Online</h2>
+      <p class="section-desc" style="margin:0 auto;">Skip the wait — reserve your table in 30 seconds and walk right in.</p>
+    </div>
+    <div class="booking-grid">
+      <div class="booking-form reveal-left">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;margin-bottom:1.75rem;color:var(--cream);">Reserve Your Table</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" placeholder="e.g. Rahul Sharma" id="book-name" />
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" placeholder="+91 9876543210" id="book-phone" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="book-date" />
+          </div>
+          <div class="form-group">
+            <label>Time</label>
+            <input type="time" id="book-time" min="09:00" max="22:00" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Guests</label>
+            <select id="book-guests">
+              <option value="">Select guests</option>
+              <option>1 Person</option>
+              <option>2 People</option>
+              <option>3 People</option>
+              <option>4 People</option>
+              <option>5+ People</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Occasion</label>
+            <select id="book-occasion">
+              <option value="">Occasion (optional)</option>
+              <option>Study Session 📚</option>
+              <option>Date Night 💑</option>
+              <option>Birthday 🎂</option>
+              <option>Friend Group 🎉</option>
+              <option>Family Meal 👨‍👩‍👧</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Special Requests</label>
+          <textarea placeholder="Any dietary needs, seating preference, special decorations..." id="book-notes"></textarea>
+        </div>
+        <button class="booking-submit" onclick="submitBooking()">
+          🪑 Confirm Reservation
+        </button>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:1rem;text-align:center;">
+          We'll call you within 10 minutes to confirm. No advance payment required.
+        </p>
+      </div>
+      <div class="table-visual reveal-right">
+        <div style="background:rgba(255,107,0,0.05);border:1px solid rgba(255,107,0,0.12);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem;">
+          <h4 style="font-size:1rem;font-weight:600;color:var(--cream);margin-bottom:0.5rem;">⏰ Opening Hours</h4>
+          <div style="display:flex;flex-direction:column;gap:0.5rem;margin-top:0.75rem;">
+            <div style="display:flex;justify-content:space-between;font-size:0.88rem;">
+              <span style="color:var(--muted);">Mon – Fri</span>
+              <span style="color:var(--cream);font-weight:500;">9:00 AM – 10:00 PM</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.88rem;">
+              <span style="color:var(--muted);">Saturday</span>
+              <span style="color:var(--cream);font-weight:500;">9:00 AM – 11:00 PM</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.88rem;">
+              <span style="color:var(--muted);">Sunday</span>
+              <span style="color:#22c55e;font-weight:600;">9:00 AM – 11:00 PM ✓</span>
+            </div>
+          </div>
+        </div>
+        <div class="floor-plan">
+          <h4>🗺️ Table Map – Select Your Spot</h4>
+          <div class="tables-grid" id="table-map"></div>
+          <div class="table-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div> Available</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--crimson)"></div> Booked</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div> Selected</div>
+          </div>
+        </div>
+        <div style="background:rgba(255,107,0,0.05);border:1px solid rgba(255,107,0,0.12);border-radius:16px;padding:1.25rem;margin-top:1.5rem;">
+          <div style="font-size:0.85rem;color:var(--muted);display:flex;align-items:flex-start;gap:0.5rem;">
+            <span>💡</span>
+            <span>Tables 1–4 are near the counter (great for quick bites). Tables 9–16 are in the back (perfect for couples & study sessions).</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 10 CRAZY FEATURES ═══════ -->
+<section id="features" class="section-pad">
+  <div class="container">
+    <div class="reveal" style="text-align:center;margin-bottom:4rem;">
+      <span class="section-label">Why We're Different</span>
+      <h2 class="section-title">10 Features That Make Us <span class="accent">Legendary</span></h2>
+      <p class="section-desc" style="margin:0 auto;">This isn't just a restaurant website. This is a full-blown digital experience.</p>
+    </div>
+    <div class="features-grid" id="features-grid">
+      <!-- JS generated -->
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ SPIN WHEEL + MOOD ═══════ -->
+<section id="offers" class="section-pad" style="background:var(--dark);">
+  <div class="container">
+    <div class="reveal" style="text-align:center;margin-bottom:4rem;">
+      <span class="section-label">Exclusive Offers</span>
+      <h2 class="section-title">Spin to <span class="accent">Win</span> & Find Your Mood</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start;">
+      <!-- Spin Wheel -->
+      <div class="wheel-section reveal-left">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;margin-bottom:0.5rem;">🎰 Lucky Food Wheel</h3>
+        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:1.5rem;">Spin the wheel to win a free dish, discount, or surprise offer!</p>
+        <div class="wheel-canvas-wrap">
+          <div class="wheel-pointer"></div>
+          <canvas id="wheel-canvas" width="260" height="260"></canvas>
+        </div>
+        <button class="spin-btn" id="spin-btn" onclick="spinWheel()">🎲 Spin the Wheel!</button>
+        <div id="spin-result" style="margin-top:1.25rem;min-height:40px;font-size:0.95rem;font-weight:600;color:var(--gold);"></div>
+      </div>
+
+      <!-- Mood Recommender -->
+      <div class="mood-section reveal-right">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;margin-bottom:0.5rem;">🧠 AI Mood Recommender</h3>
+        <p style="font-size:0.88rem;color:var(--muted);">Tell us how you're feeling — we'll recommend the perfect dish!</p>
+        <div class="mood-emojis">
+          <button class="mood-btn" onclick="moodSelect('happy',this)">
+            <span class="e">😄</span> Happy
+          </button>
+          <button class="mood-btn" onclick="moodSelect('tired',this)">
+            <span class="e">😴</span> Tired
+          </button>
+          <button class="mood-btn" onclick="moodSelect('stressed',this)">
+            <span class="e">😤</span> Stressed
+          </button>
+          <button class="mood-btn" onclick="moodSelect('romantic',this)">
+            <span class="e">🥰</span> Romantic
+          </button>
+          <button class="mood-btn" onclick="moodSelect('hungry',this)">
+            <span class="e">🤤</span> Hungry AF
+          </button>
+          <button class="mood-btn" onclick="moodSelect('broke',this)">
+            <span class="e">💸</span> Broke
+          </button>
+        </div>
+        <div class="mood-result" id="mood-result">
+          <h4 id="mood-title">🍽️ Perfect pick for you:</h4>
+          <p id="mood-text" style="font-size:0.9rem;color:rgba(255,248,240,0.75);margin-top:0.4rem;line-height:1.6;"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ STUDENT LOYALTY ZONE ═══════ -->
+<section id="loyalty" class="section-pad">
+  <div class="container">
+    <div class="loyalty-grid">
+      <div class="reveal-left">
+        <span class="section-label">Student Zone</span>
+        <h2 class="section-title">The <span class="accent">Hostelier's</span> Club</h2>
+        <p class="section-desc">
+          Living near Indrapuri? You're family. Our student loyalty program gives you 
+          points on every order, weekly deals, and exclusive offers on student ID flash.
+        </p>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:1rem;margin-top:2rem;">
+          <li style="display:flex;align-items:center;gap:1rem;">
+            <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--saffron),var(--crimson));display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">🎓</div>
+            <div>
+              <strong style="color:var(--cream);">Student ID = 10% Off</strong>
+              <p style="font-size:0.83rem;color:var(--muted);margin-top:0.2rem;">Flash your college ID and get 10% off every visit</p>
+            </div>
+          </li>
+          <li style="display:flex;align-items:center;gap:1rem;">
+            <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--saffron),var(--crimson));display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">📆</div>
+            <div>
+              <strong style="color:var(--cream);">Monday Madness</strong>
+              <p style="font-size:0.83rem;color:var(--muted);margin-top:0.2rem;">Every Monday: Buy 1 Get 1 on selected items</p>
+            </div>
+          </li>
+          <li style="display:flex;align-items:center;gap:1rem;">
+            <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--saffron),var(--crimson));display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">💑</div>
+            <div>
+              <strong style="color:var(--cream);">Couple's Special</strong>
+              <p style="font-size:0.83rem;color:var(--muted);margin-top:0.2rem;">Date combo meals starting ₹199 for two</p>
+            </div>
+          </li>
+          <li style="display:flex;align-items:center;gap:1rem;">
+            <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--saffron),var(--crimson));display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">🎂</div>
+            <div>
+              <strong style="color:var(--cream);">Birthday Surprise</strong>
+              <p style="font-size:0.83rem;color:var(--muted);margin-top:0.2rem;">Free dessert on your birthday — just show us!</p>
+            </div>
+          </li>
+        </ul>
+        <button onclick="openLoyaltyModal()" class="btn-primary" style="margin-top:2rem;border:none;">🎓 Join Student Club Now</button>
+      </div>
+
+      <div class="reveal-right">
+        <div class="loyalty-card">
+          <div class="loyalty-card-header">
+            <div class="loyalty-logo">व्यंजन Card</div>
+            <div class="loyalty-tier">Gold Tier</div>
+          </div>
+          <div class="loyalty-points">
+            <div class="pts" id="pts-display">650</div>
+            <div class="pts-label">Loyalty Points Earned</div>
+          </div>
+          <div class="loyalty-progress-bar">
+            <div class="loyalty-progress-fill"></div>
+          </div>
+          <div class="loyalty-progress-labels">
+            <span>Silver</span>
+            <span>650/1000 to Platinum</span>
+            <span>Platinum 👑</span>
+          </div>
+          <div class="loyalty-perks">
+            <div class="perk-item"><span class="perk-check">✓</span> 10% discount every visit</div>
+            <div class="perk-item"><span class="perk-check">✓</span> Priority table booking</div>
+            <div class="perk-item"><span class="perk-check">✓</span> Free item on 500 points</div>
+            <div class="perk-item"><span class="perk-check">✓</span> Birthday special meal</div>
+            <div class="perk-item" style="color:rgba(255,248,240,0.4);">○ Platinum: Free lunch once/month</div>
+          </div>
+        </div>
+
+        <!-- Points Simulator -->
+        <div style="background:rgba(255,107,0,0.05);border:1px solid rgba(255,107,0,0.15);border-radius:16px;padding:1.5rem;margin-top:1.5rem;">
+          <h4 style="font-size:0.95rem;font-weight:600;color:var(--cream);margin-bottom:1rem;">🧮 Points Simulator</h4>
+          <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0.75rem;">Enter your bill amount to see how many points you'd earn:</p>
+          <div style="display:flex;gap:0.75rem;">
+            <input type="number" placeholder="₹ Bill Amount" id="pts-calc" oninput="calcPoints()" 
+              style="flex:1;background:rgba(255,248,240,0.05);border:1.5px solid rgba(255,107,0,0.2);border-radius:10px;padding:0.7rem 1rem;color:var(--cream);font-size:0.9rem;outline:none;" />
+            <div style="background:rgba(255,179,0,0.15);border:1px solid rgba(255,179,0,0.3);border-radius:10px;padding:0.7rem 1rem;min-width:100px;text-align:center;">
+              <div id="pts-result" style="font-size:1.1rem;font-weight:700;color:var(--gold);">0</div>
+              <div style="font-size:0.7rem;color:var(--muted);">points</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ REVIEWS ═══════ -->
+<section id="testimonials" class="section-pad">
+  <div class="container">
+    <div class="reveal" style="margin-bottom:3rem;">
+      <span class="section-label">What People Say</span>
+      <h2 class="section-title">Real Talk from <span class="accent">Real Foodies</span></h2>
+    </div>
+    <div class="testimonials-scroll" id="reviews-scroll">
+      <!-- JS generated -->
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ GALLERY ═══════ -->
+<section id="gallery" class="section-pad" style="background:var(--dark);">
+  <div class="container">
+    <div class="reveal" style="text-align:center;margin-bottom:3rem;">
+      <span class="section-label">The Experience</span>
+      <h2 class="section-title">Our <span class="accent">Vibe</span> in Photos</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;" class="reveal">
+      <div style="border-radius:20px;overflow:hidden;border:1.5px solid rgba(255,107,0,0.2);aspect-ratio:4/3;position:relative;">
+        <img src="photos/unnamed.webp" alt="Vyanjan Restaurant" style="width:100%;height:100%;object-fit:cover;transition:transform 0.5s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
+        <div style="position:absolute;bottom:1rem;left:1rem;background:rgba(0,0,0,0.75);backdrop-filter:blur(10px);border-radius:10px;padding:0.5rem 1rem;font-size:0.8rem;color:var(--cream);">🏪 The Counter</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr;gap:1.5rem;">
+        <div style="border-radius:20px;overflow:hidden;border:1.5px solid rgba(255,107,0,0.2);position:relative;">
+          <img src="photos/unnamed (1).webp" alt="Menu Page 1" style="width:100%;height:100%;object-fit:cover;min-height:160px;transition:transform 0.5s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
+          <div style="position:absolute;bottom:0.75rem;left:0.75rem;background:rgba(0,0,0,0.75);backdrop-filter:blur(10px);border-radius:8px;padding:0.4rem 0.75rem;font-size:0.75rem;color:var(--cream);">📋 Menu – Page 1</div>
+        </div>
+        <div style="border-radius:20px;overflow:hidden;border:1.5px solid rgba(255,107,0,0.2);position:relative;">
+          <img src="photos/unnamed (2).webp" alt="Menu Page 2" style="width:100%;height:100%;object-fit:cover;min-height:160px;transition:transform 0.5s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
+          <div style="position:absolute;bottom:0.75rem;left:0.75rem;background:rgba(0,0,0,0.75);backdrop-filter:blur(10px);border-radius:8px;padding:0.4rem 0.75rem;font-size:0.75rem;color:var(--cream);">📋 Menu – Page 2</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ LOCATION ═══════ -->
+<section id="location" class="section-pad">
+  <div class="container">
+    <div class="location-grid">
+      <div class="reveal-left">
+        <span class="section-label">Find Us</span>
+        <h2 class="section-title">We're at the <span class="accent">Heart</span> of Indrapuri</h2>
+        <p class="section-desc" style="margin-bottom:2rem;">
+          Right in Sector C, surrounded by hostels and colleges — we're everyone's favourite stopover.
+        </p>
+        <div class="location-info">
+          <div class="loc-item">
+            <div class="loc-icon">📍</div>
+            <div class="loc-text">
+              <h4>Address</h4>
+              <p>Vyanjan Sweets & Restaurant<br/>Sector C, Indrapuri, Bhopal, MP</p>
+            </div>
+          </div>
+          <div class="loc-item">
+            <div class="loc-icon">📞</div>
+            <div class="loc-text">
+              <h4>Call Us</h4>
+              <p>+91 XXXXX XXXXX<br/>Available 9AM – 10PM</p>
+            </div>
+          </div>
+          <div class="loc-item">
+            <div class="loc-icon">⏰</div>
+            <div class="loc-text">
+              <h4>Opening Hours</h4>
+              <p>Monday – Sunday: 9:00 AM to 10:00 PM<br/>Never closed on weekends!</p>
+            </div>
+          </div>
+          <div class="loc-item">
+            <div class="loc-icon">🚶</div>
+            <div class="loc-text">
+              <h4>Nearby Landmarks</h4>
+              <p>Near Indrapuri hostels & colleges.<br/>5 min walk from main bus stop.</p>
+            </div>
+          </div>
+        </div>
+        <a href="https://maps.google.com/?q=Indrapuri+Sector+C+Bhopal" target="_blank" class="directions-btn">
+          🗺️ Get Directions
+        </a>
+      </div>
+      <div class="map-embed reveal-right">
+        <div class="map-embed-fallback">
+          <div class="map-pin">📍</div>
+          <strong style="color:var(--cream);font-size:1rem;">Vyanjan, Indrapuri Sector C</strong>
+          <p>Open in Google Maps to get turn-by-turn directions</p>
+          <a href="https://maps.google.com/?q=Indrapuri+Sector+C+Bhopal" target="_blank" style="background:var(--saffron);color:white;padding:0.6rem 1.5rem;border-radius:50px;text-decoration:none;font-weight:600;font-size:0.88rem;margin-top:0.5rem;">
+            🗺️ Open Maps
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="margin-bottom:1rem;">
+          <div class="nav-logo-icon" style="width:52px;height:52px;font-size:1.5rem;">व्य</div>
+          <span class="nav-logo-text" style="font-size:1.5rem;">Vyanjan <span>Indrapuri</span></span>
+        </div>
+        <p>The soul of Indrapuri's food scene. Pure Veg • Affordable • Delicious. Where students come to eat, study, and fall in love with food.</p>
+        <div class="footer-social">
+          <a href="#" class="social-btn">📸</a>
+          <a href="#" class="social-btn">📘</a>
+          <a href="#" class="social-btn">🐦</a>
+          <a href="#" class="social-btn">▶️</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#menu">Our Menu</a></li>
+          <li><a href="#ar-menu">AR Menu</a></li>
+          <li><a href="#booking">Book a Table</a></li>
+          <li><a href="#loyalty">Student Zone</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Menu Highlights</h4>
+        <ul>
+          <li><a href="#menu">Chinese</a></li>
+          <li><a href="#menu">South Indian</a></li>
+          <li><a href="#menu">Chaat & Street</a></li>
+          <li><a href="#menu">Paneer Specials</a></li>
+          <li><a href="#menu">Momos</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#">📍 Sector C, Indrapuri</a></li>
+          <li><a href="tel:+91XXXXXXXXXX">📞 +91 XXXXX XXXXX</a></li>
+          <li><a href="#">⏰ 9AM – 10PM Daily</a></li>
+          <li><a href="#">📧 info@vyanjan.in</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Vyanjan Sweets & Restaurant. Made with <span>❤️</span> for Indrapuri.</span>
+      <span>Designed & Built to <span>impress.</span></span>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════ FLOATING CHATBOT ═══════ -->
+<div class="chat-fab" onclick="toggleChat()" title="Chat with us!">
+  🤖
+  <div class="chat-fab-badge">1</div>
+</div>
+<div class="chat-panel" id="chat-panel">
+  <div class="chat-header">
+    <div class="avatar">🍛</div>
+    <div>
+      <h4>Vyanjan Bot</h4>
+      <p>Online • Replies instantly</p>
+    </div>
+  </div>
+  <div class="chat-messages" id="chat-messages">
+    <div class="chat-bubble bot">👋 Namaste! I'm Vyanjan Bot. Ask me anything — menu, prices, table availability, or today's special!</div>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chat-input" placeholder="Ask anything..." onkeydown="if(event.key==='Enter')sendChat()" />
+    <button class="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<!-- ═══════ TOAST ═══════ -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✅</span>
+  <div class="toast-text">
+    <h4 id="toast-title">Success!</h4>
+    <p id="toast-msg">Your action was completed.</p>
+  </div>
+</div>
+
+<!-- ═══════ BOOKING MODAL ═══════ -->
+<div class="modal-overlay" id="booking-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('booking-modal')">✕</button>
+    <h2>🎉 Table Reserved!</h2>
+    <p class="modal-sub">Your booking request has been received. We'll confirm within 10 minutes.</p>
+    <div style="background:rgba(255,107,0,0.08);border:1px solid rgba(255,107,0,0.25);border-radius:16px;padding:1.5rem;margin-top:1rem;" id="booking-summary">
+    </div>
+    <div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;">
+      <button onclick="closeModal('booking-modal')" class="btn-primary" style="border:none;flex:1;padding:0.9rem;">Done ✓</button>
+      <a href="https://wa.me/91XXXXXXXXXX" target="_blank" style="flex:1;background:rgba(34,197,94,0.15);border:1.5px solid #22c55e;border-radius:14px;padding:0.9rem;text-align:center;text-decoration:none;color:#22c55e;font-weight:600;font-size:0.95rem;">
+        📱 WhatsApp Us
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ LOYALTY MODAL ═══════ -->
+<div class="modal-overlay" id="loyalty-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('loyalty-modal')">✕</button>
+    <h2>🎓 Join the Student Club</h2>
+    <p class="modal-sub">Sign up once. Earn points forever. Eat better for less.</p>
+    <div class="form-group"><label>Full Name</label><input type="text" placeholder="Your name" /></div>
+    <div class="form-group"><label>College / Hostel</label><input type="text" placeholder="e.g. ABC Engineering College" /></div>
+    <div class="form-group"><label>Phone</label><input type="tel" placeholder="+91 XXXXX XXXXX" /></div>
+    <div class="form-group"><label>Student ID Photo</label>
+      <input type="file" accept="image/*" style="background:rgba(255,248,240,0.05);border:1.5px dashed rgba(255,107,0,0.3);border-radius:12px;padding:0.85rem;color:var(--cream);cursor:pointer;" />
+    </div>
+    <button class="booking-submit" onclick="closeModal('loyalty-modal');showToast('🎓','Welcome to the Club!','You\'ve earned 50 welcome points!')">
+      🎓 Join Now – Get 50 Bonus Points!
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════ -->
+<script>
+/* ─── CURSOR ─── */
+const cursor=document.getElementById('cursor'),trail=document.getElementById('cursor-trail');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cursor.style.left=mx+'px'; cursor.style.top=my+'px';
+});
+setInterval(()=>{
+  tx+=(mx-tx)*0.12; ty+=(my-ty)*0.12;
+  trail.style.left=tx+'px'; trail.style.top=ty+'px';
+},16);
+
+/* ─── SCROLL PROGRESS ─── */
+window.addEventListener('scroll',()=>{
+  const p=(window.scrollY/(document.body.scrollHeight-window.innerHeight))*100;
+  document.getElementById('scroll-progress').style.width=p+'%';
+  const nav=document.getElementById('navbar');
+  nav.classList.toggle('scrolled',window.scrollY>60);
+});
+
+/* ─── MOBILE NAV ─── */
+function toggleMobileNav(){document.getElementById('mobile-nav').classList.toggle('open');}
+
+/* ─── SCROLL REVEAL ─── */
+const reveals=document.querySelectorAll('.reveal,.reveal-left,.reveal-right');
+const ro=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');ro.unobserve(e.target);}});
+},{threshold:0.12});
+reveals.forEach(el=>ro.observe(el));
+
+/* ─── COUNTER ANIMATION ─── */
+const counters=document.querySelectorAll('[data-target]');
+const co=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const el=e.target, target=+el.dataset.target, suffix=el.dataset.suffix||'+';
+      let cur=0, step=target/60;
+      const timer=setInterval(()=>{
+        cur=Math.min(cur+step,target);
+        el.textContent=Math.floor(cur)+(cur>=target?suffix:'');
+        if(cur>=target)clearInterval(timer);
+      },25);
+      co.unobserve(el);
+    }
+  });
+},{threshold:0.5});
+counters.forEach(el=>co.observe(el));
+
+/* ─── MENU DATA ─── */
+const menuItems=[
+  // Chinese
+  {name:'Veg Noodles',cat:'chinese',emoji:'🍜',price:'₹120',half:'',desc:'Classic stir-fried noodles with fresh vegetables'},
+  {name:'Hakka Noodles',cat:'chinese',emoji:'🍜',price:'₹120',half:'',desc:'Hakka-style noodles tossed with sauces'},
+  {name:'Schezwan Noodles',cat:'chinese',emoji:'🌶️',price:'₹130',half:'',desc:'Spicy Schezwan sauce noodles — a crowd favourite!'},
+  {name:'Paneer Manchurian',cat:'chinese',emoji:'🧀',price:'₹240',half:'',desc:'Cottage cheese in tangy Manchurian gravy'},
+  {name:'Chilli Paneer',cat:'chinese',emoji:'🧀',price:'₹260',half:'',desc:'Crispy paneer in spicy chilli sauce'},
+  {name:'Manchurian Gravy',cat:'chinese',emoji:'🍲',price:'₹160',half:'',desc:'Classic Manchurian balls in rich gravy'},
+  {name:'Fried Rice',cat:'chinese',emoji:'🍚',price:'₹120',half:'',desc:'Wok-tossed Veg fried rice'},
+  {name:'Schezwan Rice',cat:'chinese',emoji:'🌶️',price:'₹140',half:'',desc:'Spicy Schezwan fried rice'},
+  {name:'Paneer 65',cat:'chinese',emoji:'🔥',price:'₹270',half:'',desc:'Deep fried spiced paneer — irresistibly addictive!'},
+  // South Indian
+  {name:'Idli Sambhar',cat:'southindian',emoji:'🥣',price:'₹70',half:'',desc:'Soft idlis with hot sambhar & chutneys'},
+  {name:'Masala Dosa',cat:'southindian',emoji:'🥞',price:'₹120',half:'',desc:'Crispy dosa filled with spiced potato filling'},
+  {name:'Paneer Masala Dosa',cat:'southindian',emoji:'🧀',price:'₹170',half:'',desc:'Dosa loaded with paneer masala filling'},
+  {name:'Vada Sambhar',cat:'southindian',emoji:'🍩',price:'₹75',half:'',desc:'Medu vadas with flavorful sambhar'},
+  {name:'Plain Dosa',cat:'southindian',emoji:'🥞',price:'₹110',half:'',desc:'Classic thin crispy plain dosa'},
+  {name:'Butter Masala Dosa',cat:'southindian',emoji:'🧈',price:'₹160',half:'',desc:'Golden butter-fried masala dosa'},
+  {name:'Idli Fry',cat:'southindian',emoji:'⚡',price:'₹130',half:'',desc:'Pan-fried idlis with spicy tadka'},
+  // Chaat
+  {name:'Chole Tikki',cat:'chaat',emoji:'🥣',price:'₹100',half:'',desc:'Crispy tikki topped with chole and chutneys'},
+  {name:'Chole Bhature',cat:'chaat',emoji:'🥘',price:'₹120',half:'',desc:'Fluffy bhature with spiced chole curry'},
+  {name:'Pav Bhaji',cat:'chaat',emoji:'🥯',price:'₹100',half:'',desc:'Mumbai-style pav bhaji with butter'},
+  {name:'Dahi Bada',cat:'chaat',emoji:'🍶',price:'₹80',half:'',desc:'Soft vadas dunked in sweet yoghurt'},
+  {name:'Dahi Papdi',cat:'chaat',emoji:'🥣',price:'₹70',half:'',desc:'Papdi chaat with dahi and tangy chutneys'},
+  {name:'Bhel Puri',cat:'chaat',emoji:'🌀',price:'₹70',half:'',desc:'Crunchy puffed rice with veggies & tamarind'},
+  // Paneer Veg
+  {name:'Butter Paneer',cat:'paneer',emoji:'🧀',price:'₹270',half:'₹180',desc:'Paneer in rich creamy tomato gravy'},
+  {name:'Shahi Paneer',cat:'paneer',emoji:'👑',price:'₹270',half:'₹180',desc:'Royal paneer in cashew-based gravy'},
+  {name:'Kadhai Paneer',cat:'paneer',emoji:'🔥',price:'₹280',half:'₹190',desc:'Paneer with bell peppers in kadhai masala'},
+  {name:'Paneer Tikka Masala',cat:'paneer',emoji:'🍢',price:'₹320',half:'',desc:'Grilled paneer in smoky tikka gravy'},
+  {name:'Mutter Paneer',cat:'paneer',emoji:'🌱',price:'₹240',half:'₹170',desc:'Paneer and green peas in spiced gravy'},
+  // Dal & Rice
+  {name:'Dal Makhani',cat:'dal',emoji:'🍲',price:'₹210',half:'₹120',desc:'Slow-cooked black dal in buttery gravy'},
+  {name:'Dal Fry',cat:'dal',emoji:'🍲',price:'₹160',half:'₹90',desc:'Yellow dal tempered with cumin & garlic'},
+  {name:'Veg Biryani',cat:'dal',emoji:'🍚',price:'₹220',half:'',desc:'Fragrant basmati rice with mixed vegetables'},
+  {name:'Jeera Rice',cat:'dal',emoji:'🌾',price:'₹170',half:'₹110',desc:'Light cumin-flavoured basmati rice'},
+  {name:'Shahi Pulao',cat:'dal',emoji:'👑',price:'₹230',half:'',desc:'Rich royal pulao with nuts and spices'},
+  // Momos
+  {name:'Veg Momos (Steamed)',cat:'momos',emoji:'🥟',price:'₹90',half:'',desc:'Soft steamed dumplings with veggie filling'},
+  {name:'Veg Momos (Fried)',cat:'momos',emoji:'🥟',price:'₹110',half:'',desc:'Golden crispy fried veg momos'},
+  {name:'Paneer Momos (Steamed)',cat:'momos',emoji:'🧀',price:'₹125',half:'',desc:'Steamed dumplings with paneer filling'},
+  {name:'Paneer Momos (Fried)',cat:'momos',emoji:'🧀',price:'₹150',half:'',desc:'Crispy fried paneer momos'},
+  // Roti & Bread
+  {name:'Butter Naan',cat:'roti',emoji:'🫓',price:'₹60',half:'',desc:'Soft leavened bread brushed with butter'},
+  {name:'Garlic Naan',cat:'roti',emoji:'🧄',price:'₹80',half:'',desc:'Naan topped with garlic and herbs'},
+  {name:'Tandoori Roti',cat:'roti',emoji:'🫓',price:'₹18',half:'',desc:'Classic tandoori-baked wheat roti'},
+  {name:'Laccha Paratha',cat:'roti',emoji:'🌀',price:'₹60',half:'',desc:'Layered flaky paratha from tandoor'},
+  {name:'Panner Kulcha',cat:'roti',emoji:'🧀',price:'₹85',half:'',desc:'Stuffed paneer kulcha from tandoor'},
+  {name:'Aaloo Paratha',cat:'roti',emoji:'🥔',price:'₹60',half:'',desc:'Stuffed potato paratha, pan-toasted'},
+  // Snacks
+  {name:'Hara Bhara Kabab',cat:'snacks',emoji:'🌿',price:'₹190',half:'',desc:'Green spinach-pea kababs, grilled'},
+  {name:'Crispy Corn',cat:'snacks',emoji:'🌽',price:'₹200',half:'',desc:'Golden crispy corn kernels — addictive!'},
+  {name:'French Fries',cat:'snacks',emoji:'🍟',price:'₹120',half:'',desc:'Golden crispy fries with dipping sauce'},
+  {name:'Paneer Tikka',cat:'snacks',emoji:'🔥',price:'₹250',half:'',desc:'Marinated paneer grilled to perfection'},
+  {name:'Plain Maggi',cat:'snacks',emoji:'🍜',price:'₹60',half:'',desc:'Classic Maggi noodles — comfort food!'},
+  {name:'Veg Cheese Maggi',cat:'snacks',emoji:'🧀',price:'₹140',half:'',desc:'Maggi loaded with cheese & veggies'},
+  // Soup
+  {name:'Tomato Soup',cat:'soup',emoji:'🍅',price:'₹100',half:'',desc:'Classic smooth tomato soup with croutons'},
+  {name:'Hot & Sour Soup',cat:'soup',emoji:'🌶️',price:'₹90',half:'',desc:'Indo-Chinese tangy hot & sour soup'},
+  {name:'Manchow Soup',cat:'soup',emoji:'🍲',price:'₹90',half:'',desc:'Thick Manchow soup with noodle strings'},
+  {name:'Sweet Corn Soup',cat:'soup',emoji:'🌽',price:'₹110',half:'',desc:'Creamy sweet corn soup'},
+];
+
+function filterMenu(cat,btn){
+  document.querySelectorAll('.menu-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderMenu(cat==='all'?menuItems:menuItems.filter(i=>i.cat===cat));
+}
+
+function renderMenu(items){
+  const grid=document.getElementById('menu-grid');
+  grid.innerHTML=items.map(item=>`
+    <div class="menu-card" onmousemove="tiltCard(event,this)" onmouseleave="resetCard(this)">
+      <span class="menu-card-emoji">${item.emoji}</span>
+      <div class="menu-card-category">${item.cat.toUpperCase()}</div>
+      <h3>${item.name}</h3>
+      <p style="font-size:0.82rem;color:var(--muted);line-height:1.6;">${item.desc}</p>
+      <div class="menu-card-price-row">
+        <div>
+          <span class="price-tag">${item.price}</span>
+          ${item.half?`<span class="price-tag" style="margin-left:0.4rem;font-size:0.78rem;opacity:0.7;">Half ${item.half}</span>`:''}
+        </div>
+        <div class="veg-dot" title="Pure Vegetarian"></div>
+      </div>
+    </div>
+  `).join('');
+}
+renderMenu(menuItems);
+
+/* ─── 3D TILT CARDS ─── */
+function tiltCard(e,card){
+  const rect=card.getBoundingClientRect();
+  const x=e.clientX-rect.left, y=e.clientY-rect.top;
+  const cx=rect.width/2, cy=rect.height/2;
+  const rx=(y-cy)/cy*8, ry=(x-cx)/cx*-8;
+  card.style.transform=`perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.02)`;
+}
+function resetCard(card){card.style.transform='';}
+
+/* ─── FEATURES DATA ─── */
+const features=[
+  {num:'01',icon:'🥽',badge:'AR Tech',title:'Augmented Reality Menu',desc:'See any dish in full 3D on your table before ordering. Powered by WebXR — no app download ever needed. Revolutionary for India.'},
+  {num:'02',icon:'🤖',badge:'AI',title:'AI Food Mood Recommender',desc:'Tell us your mood and we recommend the perfect dish. Stressed? Dal Makhani. Date night? Paneer Tikka Masala. It just works.'},
+  {num:'03',icon:'🎰',badge:'Gamified',title:'Lucky Spin Wheel',desc:'Every customer gets a spin. Win free dishes, 20% off, free chai, or a golden mystery reward. Addiction guaranteed.'},
+  {num:'04',icon:'🎓',badge:'Student First',title:'Student Loyalty Program',desc:'Earn points on every rupee spent. Flash your student ID for instant 10% off. Redeem for free meals. The smartest canteen card ever.'},
+  {num:'05',icon:'🗺️',badge:'Interactive',title:'Live Table Map',desc:'See exactly which tables are free right now. Pick your seat from your phone before you even arrive. Zero waiting frustration.'},
+  {num:'06',icon:'📊',badge:'Analytics',title:'Owner Dashboard (Pro)',desc:'Real-time sales analytics, peak hour insights, bestselling dishes, and customer demographic data — all in one beautiful dashboard.'},
+  {num:'07',icon:'🔔',badge:'Smart',title:'WhatsApp Auto-Confirm',desc:'Table bookings auto-confirmed via WhatsApp. Order reminders. Birthday surprise alerts. All on autopilot.'},
+  {num:'08',icon:'💑',badge:'Couples',title:'Couple Date Planner',desc:'Book a candlelit table, pre-select a 2-course meal, add surprise decorations — all online. The most romantic feature a restaurant can have.'},
+  {num:'09',icon:'🏆',badge:'Viral',title:'Food Challenge Leaderboard',desc:'Take the Vyanjan Eating Challenge. Upload your video. Top the leaderboard. Win a month of free meals. Pure internet virality.'},
+  {num:'10',icon:'🌙',badge:'Exclusive',title:'Late Night Hostel Delivery',desc:'Midnight Maggi. 11pm Momos. We track hostel delivery zones and push notifications when late-night orders go live. Students go crazy.'},
+  {num:'11',icon:'📸',badge:'Social',title:'Instagram Story Generator',desc:'One click generates a beautiful story card of your order with the restaurant vibe. Customers become brand ambassadors automatically.'},
+  {num:'12',icon:'🗣️',badge:'Local',title:'Regional Language Support',desc:'Full Hindi menu and interface. Voice search in Hindi. Because Vyanjan belongs to MP — not Silicon Valley.'},
+];
+document.getElementById('features-grid').innerHTML=features.map(f=>`
+  <div class="feature-card reveal" style="transition-delay:${features.indexOf(f)*0.07}s">
+    <div class="feature-number">${f.num}</div>
+    <div class="feature-icon-wrap">${f.icon}</div>
+    <span class="feature-badge">${f.badge}</span>
+    <h3>${f.title}</h3>
+    <p>${f.desc}</p>
+  </div>
+`).join('');
+// Re-observe new elements
+document.querySelectorAll('.feature-card.reveal').forEach(el=>ro.observe(el));
+
+/* ─── TABLE MAP ─── */
+const tableStates=['available','available','booked','available','available','booked','available','available',
+                   'available','available','available','booked','available','available','booked','available'];
+let selectedTable=null;
+function renderTableMap(){
+  const grid=document.getElementById('table-map');
+  grid.innerHTML=tableStates.map((s,i)=>`
+    <div class="table-slot ${s}" id="t${i}" onclick="selectTable(${i},'${s}')">
+      <span style="font-size:1rem;">🪑</span>
+      T${i+1}
+    </div>
+  `).join('');
+}
+renderTableMap();
+function selectTable(idx,state){
+  if(state==='booked')return;
+  if(selectedTable!==null)document.getElementById('t'+selectedTable).className='table-slot '+tableStates[selectedTable];
+  selectedTable=idx;
+  document.getElementById('t'+idx).className='table-slot selected';
+  showToast('🪑','Table T'+(idx+1)+' selected!','Confirm in the form above.');
+}
+
+/* ─── BOOKING ─── */
+function submitBooking(){
+  const name=document.getElementById('book-name').value.trim();
+  const phone=document.getElementById('book-phone').value.trim();
+  const date=document.getElementById('book-date').value;
+  const time=document.getElementById('book-time').value;
+  const guests=document.getElementById('book-guests').value;
+  if(!name||!phone||!date||!time||!guests){showToast('⚠️','Missing Info','Please fill all required fields.');return;}
+  document.getElementById('booking-summary').innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.9rem;">
+      <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">Name</span><strong style="color:var(--cream)">${name}</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">Date</span><strong style="color:var(--cream)">${date}</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">Time</span><strong style="color:var(--cream)">${time}</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">Guests</span><strong style="color:var(--cream)">${guests}</strong></div>
+      ${selectedTable!==null?`<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">Table</span><strong style="color:var(--gold)">T${selectedTable+1} ✓</strong></div>`:''}
+    </div>
+  `;
+  document.getElementById('booking-modal').classList.add('active');
+}
+
+/* ─── MODALS ─── */
+function closeModal(id){document.getElementById(id).classList.remove('active');}
+function openLoyaltyModal(){document.getElementById('loyalty-modal').classList.add('active');}
+
+/* ─── TOAST ─── */
+function showToast(icon,title,msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-icon').textContent=icon;
+  document.getElementById('toast-title').textContent=title;
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('active');
+  setTimeout(()=>t.classList.remove('active'),3500);
+}
+
+/* ─── SPIN WHEEL ─── */
+const prizes=['🍟 Free Fries!','🎉 20% Off!','☕ Free Chai!','🥟 Free Momos!','🧀 Free Paneer 65!','⚡ 10% Off Next!','🎲 Mystery Box!','🍜 Free Noodles!'];
+const colors=['#FF6B00','#C0392B','#FFB300','#8B2500','#FF8C00','#A93226','#E67E22','#922B21'];
+let isSpinning=false,currentAngle=0;
+const wc=document.getElementById('wheel-canvas');
+const ctx=wc.getContext('2d');
+function drawWheel(angle=0){
+  const cx=130,cy=130,r=120,slice=Math.PI*2/prizes.length;
+  ctx.clearRect(0,0,260,260);
+  prizes.forEach((p,i)=>{
+    const start=angle+i*slice, end=start+slice;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,start,end);
+    ctx.closePath(); ctx.fillStyle=colors[i]; ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=2; ctx.stroke();
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(start+slice/2);
+    ctx.textAlign='right'; ctx.fillStyle='#fff'; ctx.font='bold 11px Inter';
+    ctx.fillText(p.split(' ').slice(1).join(' '),r-10,4);
+    ctx.restore();
+  });
+  // Centre circle
+  ctx.beginPath(); ctx.arc(cx,cy,25,0,Math.PI*2);
+  ctx.fillStyle='#1A0A00'; ctx.fill();
+  ctx.strokeStyle='rgba(255,107,0,0.5)'; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='#FFB300'; ctx.font='bold 14px Inter'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('🍽️',cx,cy);
+}
+drawWheel();
+
+function spinWheel(){
+  if(isSpinning)return;
+  isSpinning=true; document.getElementById('spin-btn').disabled=true;
+  document.getElementById('spin-result').textContent='';
+  const spins=5+Math.random()*5, totalAngle=spins*Math.PI*2+Math.random()*Math.PI*2;
+  const dur=4000, start=performance.now();
+  const target=currentAngle+totalAngle;
+  function animate(now){
+    const elapsed=now-start, progress=Math.min(elapsed/dur,1);
+    const ease=1-Math.pow(1-progress,4);
+    const angle=currentAngle+totalAngle*ease;
+    drawWheel(angle);
+    if(progress<1){requestAnimationFrame(animate);}
+    else{
+      currentAngle=target%(Math.PI*2);
+      const slice=Math.PI*2/prizes.length;
+      const normalised=(Math.PI*2-currentAngle%(Math.PI*2))%(Math.PI*2);
+      const idx=Math.floor(normalised/slice)%prizes.length;
+      document.getElementById('spin-result').innerHTML=`<span style="color:var(--gold)">You won: ${prizes[idx]}! 🎊</span>`;
+      isSpinning=false; document.getElementById('spin-btn').disabled=false;
+      showToast('🎊','You Won!',prizes[idx]);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+/* ─── MOOD RECOMMENDER ─── */
+const moodMap={
+  happy:{title:'You\'re on a roll! Try:',text:'🍜 Schezwan Noodles (₹130) + 🥣 Dahi Papdi (₹70). Celebratory, spicy, and absolutely delicious!'},
+  tired:{title:'Re-energise with:',text:'🍲 Dal Makhani (₹210) + 🫓 Butter Naan (₹60). The ultimate comfort combo — warm, hearty, and soul-restoring.'},
+  stressed:{title:'Stress-buster picks:',text:'🍜 Maggi Masala (₹100) + ☕ Tomato Soup (₹100). Pure nostalgia. Stress levels: defeated.'},
+  romantic:{title:'Perfect for a date:',text:'🧀 Paneer Tikka Masala (₹320) + 🫓 Garlic Naan (₹80) + 👑 Shahi Pulao (₹230). Candle-worthy and impressive.'},
+  hungry:{title:'For the seriously hungry:',text:'🥘 Chole Bhature (₹120) + 🧀 Chilli Paneer (₹260) + 🍚 Veg Biryani (₹220). The legendary triple threat.'},
+  broke:{title:'Maximum taste, minimum spend:',text:'🫓 Tawa Roti ₹14 + 🍲 Dal Fry Half (₹90) + 🌶️ Bhel Puri (₹70). Full stomach for under ₹180!'},
+};
+function moodSelect(mood,btn){
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const data=moodMap[mood];
+  document.getElementById('mood-title').textContent='🍽️ '+data.title;
+  document.getElementById('mood-text').textContent=data.text;
+  const r=document.getElementById('mood-result');
+  r.classList.add('active');
+}
+
+/* ─── POINTS CALCULATOR ─── */
+function calcPoints(){
+  const amt=+document.getElementById('pts-calc').value||0;
+  document.getElementById('pts-result').textContent=Math.floor(amt/10);
+}
+
+/* ─── REVIEWS ─── */
+const reviews=[
+  {stars:'★★★★★',text:'"Best Paneer 65 in Bhopal, hands down. The chilli punch is unreal. I come here 4x a week — the owner recognizes me now 😂"',name:'Arjun S.',role:'BIT Bhopal, Hosteller'},
+  {stars:'★★★★★',text:'"Took my girlfriend here for the first time. The Dal Makhani with Garlic Naan was absolutely divine. And so affordable for a date!"',name:'Priya & Rohit',role:'Couple, Sector C residents'},
+  {stars:'★★★★★',text:'"The momos are DIFFERENT. Softer than anywhere else. And the red chutney? Don\'t even get me started. Addicted."',name:'Sneha M.',role:'MA Student, Indrapuri'},
+  {stars:'★★★★★',text:'"Our study group ends every session here. The Schezwan noodles are ₹130 and feed two people lightly. Unbeatable value."',name:'Dev R.',role:'Engineering Student'},
+  {stars:'★★★★★',text:'"Came for Chole Bhature on a Sunday morning. Left in a food coma. Worth every rupee. This place is a hidden gem!"',name:'Anjali T.',role:'Local resident'},
+  {stars:'★★★★☆',text:'"The South Indian section is underrated. Butter Masala Dosa for ₹160 is restaurant quality. Must try if you haven\'t."',name:'Ravi K.',role:'Working professional'},
+];
+document.getElementById('reviews-scroll').innerHTML=reviews.map(r=>`
+  <div class="review-card">
+    <div class="review-stars">${r.stars}</div>
+    <p class="review-text">${r.text}</p>
+    <div class="review-author">
+      <div class="review-avatar">${r.name[0]}</div>
+      <div>
+        <div class="review-author-name">${r.name}</div>
+        <div class="review-author-role">${r.role}</div>
+      </div>
+    </div>
+  </div>
+`).join('');
+
+/* ─── CHATBOT ─── */
+const botResponses={
+  'menu':  'We have 80+ items! Chinese, South Indian, Chaat, Dal, Paneer, Momos, Rolls, Roti & Sweets. Use the Menu tab above or scan our AR QR code 📱',
+  'price': 'Starting at just ₹14! Tawa Roti is ₹14. Dal Fry half is ₹90. Full meals from ₹120. We\'re very student-friendly 😊',
+  'momo':  '🥟 Veg Momos (Steamed) ₹90 | Fried ₹110 | Paneer Momos Steamed ₹125 | Fried ₹150. Best in the area!',
+  'book':  '🪑 Use our online table booking section above! Choose your date, time, guests & even pick your table on the map.',
+  'timing':'⏰ Open every day from 9:00 AM to 10:00 PM. Saturdays & Sundays till 11 PM!',
+  'location':'📍 Sector C, Indrapuri, Bhopal. Near the hostels — very easy to find!',
+  'student':'🎓 Flash your student ID for 10% off! Plus earn loyalty points on every visit. Join our Student Club for 50 bonus points!',
+  'special':'Today\'s special: 🌶️ Honey Chilli Potato (₹200) + Dal Makhani (₹210) combo — rich, hearty, perfect for dinner!',
+  'default':'I didn\'t catch that! You can ask me about: menu, prices, momos, table booking, timing, location, or student discounts 😊'
+};
+function toggleChat(){
+  const p=document.getElementById('chat-panel');
+  p.classList.toggle('active');
+  document.querySelector('.chat-fab-badge').style.display='none';
+}
+function sendChat(){
+  const inp=document.getElementById('chat-input');
+  const msg=inp.value.trim(); if(!msg)return;
+  const msgs=document.getElementById('chat-messages');
+  msgs.innerHTML+=`<div class="chat-bubble user">${msg}</div>`;
+  inp.value='';
+  const lower=msg.toLowerCase();
+  let reply=botResponses.default;
+  for(const[key,val] of Object.entries(botResponses)){
+    if(lower.includes(key)){reply=val;break;}
+  }
+  setTimeout(()=>{
+    msgs.innerHTML+=`<div class="chat-bubble bot">${reply}</div>`;
+    msgs.scrollTop=msgs.scrollHeight;
+  },700);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+/* ─── QR CODE ─── */
+(function generateQR(){
+  const el = document.getElementById('qr-code');
+  const qrText = 'https://vyanjan-indrapuri.in/ar-menu';
+
+  /* Wrapper styling: white card so the QR is always scannable */
+  el.style.cssText = 'background:#fff;padding:8px;border-radius:12px;display:inline-block;';
+
+  if(typeof QRCode !== 'undefined'){
+    /* Library loaded – use it with correct colours (dark modules on white) */
+    new QRCode(el, {
+      text: qrText,
+      width: 120,
+      height: 120,
+      colorDark: '#1A0A00',   /* dark modules  */
+      colorLight: '#FFFFFF',  /* white background */
+      correctLevel: QRCode.CorrectLevel.H
+    });
+  } else {
+    /* Fallback: free public API (works with internet, renders a real scannable QR) */
+    const img = document.createElement('img');
+    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=1A0A00&bgcolor=FFFFFF&data=' + encodeURIComponent(qrText);
+    img.alt = 'Scan for AR Menu';
+    img.width = 120; img.height = 120;
+    img.style.borderRadius = '8px';
+    el.appendChild(img);
+  }
+})();
+
+/* ─── THREE.JS HERO BACKGROUND ─── */
+(function initThree(){
+  const canvas=document.getElementById('three-canvas');
+  const W=window.innerWidth, H=window.innerHeight;
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setSize(W,H); renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setClearColor(0x000000,0);
+
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(60,W/H,0.1,100);
+  camera.position.z=6;
+
+  // Particles
+  const count=1800;
+  const positions=new Float32Array(count*3);
+  const colors2=new Float32Array(count*3);
+  for(let i=0;i<count;i++){
+    positions[i*3]=(Math.random()-0.5)*20;
+    positions[i*3+1]=(Math.random()-0.5)*20;
+    positions[i*3+2]=(Math.random()-0.5)*20;
+    const c=Math.random()>0.5?[1,0.42,0]:[1,0.7,0];
+    colors2[i*3]=c[0]; colors2[i*3+1]=c[1]; colors2[i*3+2]=c[2];
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(colors2,3));
+  const mat=new THREE.PointsMaterial({size:0.045,vertexColors:true,transparent:true,opacity:0.75,sizeAttenuation:true});
+  const particles=new THREE.Points(geo,mat);
+  scene.add(particles);
+
+  // Orbiting 3D torus
+  const torusMat=new THREE.MeshStandardMaterial({color:0xFF6B00,wireframe:true,transparent:true,opacity:0.15});
+  const torus=new THREE.Mesh(new THREE.TorusGeometry(2.5,0.4,16,60),torusMat);
+  scene.add(torus);
+  const torus2=new THREE.Mesh(new THREE.TorusGeometry(1.5,0.2,16,40),torusMat.clone());
+  torus2.material.color.set(0xFFB300); torus2.material.opacity=0.1;
+  torus2.rotation.x=Math.PI/3;
+  scene.add(torus2);
+
+  // Ambient + directional light
+  scene.add(new THREE.AmbientLight(0xffffff,0.5));
+  const dLight=new THREE.DirectionalLight(0xFF6B00,1);
+  dLight.position.set(5,5,5); scene.add(dLight);
+
+  let mouseX=0,mouseY=0;
+  window.addEventListener('mousemove',e=>{
+    mouseX=(e.clientX/window.innerWidth-0.5)*2;
+    mouseY=-(e.clientY/window.innerHeight-0.5)*2;
+  });
+  window.addEventListener('resize',()=>{
+    const W2=window.innerWidth, H2=window.innerHeight;
+    camera.aspect=W2/H2; camera.updateProjectionMatrix();
+    renderer.setSize(W2,H2);
+  });
+
+  function animate(){
+    requestAnimationFrame(animate);
+    const t=performance.now()*0.001;
+    particles.rotation.y=t*0.04+mouseX*0.3;
+    particles.rotation.x=t*0.02+mouseY*0.15;
+    torus.rotation.x=t*0.3+mouseY*0.5;
+    torus.rotation.y=t*0.2+mouseX*0.5;
+    torus2.rotation.z=t*0.25;
+    camera.position.x+=(mouseX*0.5-camera.position.x)*0.05;
+    camera.position.y+=(mouseY*0.3-camera.position.y)*0.05;
+    camera.lookAt(scene.position);
+    renderer.render(scene,camera);
+  }
+  animate();
+})();
+
+/* ─── TILT on 3D mouse move for About image ─── */
+document.querySelectorAll('.about-image-wrap').forEach(el=>{
+  el.addEventListener('mousemove',e=>{
+    const r=el.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-0.5;
+    const y=(e.clientY-r.top)/r.height-0.5;
+    el.querySelector('img').style.transform=`perspective(600px) rotateY(${x*12}deg) rotateX(${-y*12}deg) scale(1.04)`;
+  });
+  el.addEventListener('mouseleave',()=>{
+    el.querySelector('img').style.transform='';
+  });
+});
+
+/* ─── PAGE LOAD ANIMATION ─── */
+document.addEventListener('DOMContentLoaded',()=>{
+  document.body.style.opacity='0';
+  document.body.style.transition='opacity 0.5s ease';
+  requestAnimationFrame(()=>{ document.body.style.opacity='1'; });
+});
+
+/* ─── DATE DEFAULT ─── */
+document.getElementById('book-date').valueAsDate=new Date(Date.now()+86400000);
+</script>
+
+</body>
+</html>
+
